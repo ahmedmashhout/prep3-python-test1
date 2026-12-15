@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>Prep 3 • Unit 1 • Lesson 3 | Strings and Lists in Python Exam</title>
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#131e32; --bg:#0b1320; --muted:#64748b;
+    --line:#e2e8f0; --soft:#f8fafc; --em:#059669; --em2:#10b981; --em3:#34d399;
+    --rose:#e11d48; --code-bg:#0b1020; --code-fg:#e6edf7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,system-ui,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .font-ar{direction:rtl;text-align:right}
+  code{
+    font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;background:#e8eef7;color:#0f172a;
+    padding:1px 5px;border-radius:5px;font-size:.9em;direction:ltr;unicode-bidi:isolate;
+  }
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;box-shadow:0 14px 30px -18px rgba(0,0,0,.9)}
+  .hd{background:var(--ink);border-bottom:1px solid #1e293b;padding:12px 12px}
+  .hd-in{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  .hd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .hd-left{display:flex;align-items:flex-start;gap:10px;min-width:0}
+  .logo{
+    width:44px;height:44px;border-radius:14px;flex:0 0 auto;
+    background:linear-gradient(135deg,#34d399,#0d9488);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 20px -8px rgba(4,120,87,.9)
+  }
+  .logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .pill{
+    display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(6,78,59,.85);
+    border:1px solid rgba(16,185,129,.45);color:var(--em3);font-size:11px;font-weight:800;margin-bottom:3px
+  }
+  .hd h1{margin:0;color:#fff;font-size:15px;font-weight:800;line-height:1.3}
+  .grade-ar{color:#cbd5e1;font-weight:800;font-size:12px;text-align:right;flex:0 0 auto;line-height:1.35}
+  .prep{display:flex;justify-content:flex-end}
+  .prep-box{background:#162236;border:1px solid rgba(51,65,85,.9);border-radius:12px;padding:5px 11px;text-align:right}
+  .prep-l{font-size:9px;letter-spacing:.09em;font-weight:800;color:#94a3b8;text-transform:uppercase}
+  .prep-n{color:var(--em3);font-weight:800;font-size:12px}
+  .prog{background:var(--ink2);border-bottom:1px solid #1e293b;padding:8px 12px}
+  .prog-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:9px}
+  .prog-lbl{display:flex;align-items:center;gap:6px;color:#cbd5e1;font-size:11px;font-weight:800;flex:0 0 auto}
+  .prog-lbl i{width:7px;height:7px;border-radius:50%;background:var(--em3);display:inline-block}
+  .prog-track{flex:1;height:9px;background:#0f172a;border:1px solid #334155;border-radius:999px;overflow:hidden}
+  #progressBarFill{height:100%;width:0%;background:linear-gradient(90deg,#10b981,#2dd4bf);border-radius:999px;transition:width .3s}
+  #progressCounter{color:var(--em3);font-weight:800;font-size:12px;flex:0 0 auto}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:720px;margin:0 auto;padding:14px 12px 60px}
+  .card{background:#fff;border-radius:22px;border:1px solid var(--line);overflow:hidden;box-shadow:0 22px 44px -30px rgba(2,6,23,.85);margin-top:14px}
+  .card-head{background:var(--ink);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card-head h2{margin:0;color:#fff;font-size:14px;font-weight:800;line-height:1.35}
+  .card-head .ar-sub{display:block;color:#94a3b8;font-size:11px;font-weight:700;margin-top:2px;direction:rtl;text-align:right}
+  .mark-pill{
+    background:rgba(6,78,59,.8);border:1px solid rgba(16,185,129,.45);color:var(--em3);
+    font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto
+  }
+  .card-body{padding:12px}
+
+  /* ---------- gate ---------- */
+  .gate-hero{background:linear-gradient(135deg,#0f292e,#0d3b36 55%,#065f46);padding:18px 16px;color:#fff}
+  .gate-hero h2{margin:0;font-size:20px;font-weight:800}
+  .gate-hero p{margin:2px 0 0;color:var(--em3);font-weight:700;font-size:13px}
+  .total-pill{display:inline-block;margin-top:11px;padding:5px 13px;border-radius:999px;background:rgba(2,44,34,.7);border:1px solid rgba(52,211,153,.45);color:var(--em3);font-weight:800;font-size:12px}
+  .gate-body{padding:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .mini{border:1px solid var(--line);background:#f8fafc;border-radius:15px;padding:11px 8px;text-align:center}
+  .mini-t{font-size:11px;font-weight:700;color:var(--muted);line-height:1.3}
+  .mini-v{font-size:14px;font-weight:800;color:var(--ink);margin-top:3px}
+  .mini.em{border-color:#a7f3d0;background:#ecfdf5}
+  .mini.em .mini-t{color:#047857;font-weight:800}
+  .mini.em .mini-v{color:#047857}
+  .fl{display:block;font-size:13px;font-weight:800;color:#1e293b;margin:14px 0 0}
+  .fl .ar-in{font-weight:600;color:var(--muted);direction:rtl;unicode-bidi:isolate}
+  .fl .req{color:#dc2626}
+  .ti{
+    width:100%;padding:12px;border-radius:14px;border:2px solid #e2e8f0;font-size:16px;font-weight:600;
+    color:var(--ink);background:#fff;margin-top:6px;font-family:inherit
+  }
+  .ti:focus{outline:none;border-color:var(--em)}
+  .errbox{margin-top:12px;padding:11px 12px;border-radius:14px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-size:12px;font-weight:800}
+  .btn-start{
+    width:100%;margin-top:14px;padding:15px 14px;border:0;border-radius:16px;color:#fff;font-weight:800;font-size:15px;
+    background:linear-gradient(90deg,#059669,#0d9488);box-shadow:0 16px 26px -18px rgba(5,150,105,.95);cursor:pointer;font-family:inherit
+  }
+  .btn-start:active{transform:translateY(1px)}
+  .hint-line{margin:11px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .hint-line b{color:#0f172a}
+
+  /* ---------- student bar ---------- */
+  .stubar{
+    background:var(--ink2);border:1px solid rgba(51,65,85,.9);border-radius:16px;padding:10px 12px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:12px
+  }
+  .stuname{color:#cbd5e1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .stuname b{color:#fff}
+  .sturight{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stuclass{padding:3px 10px;border-radius:999px;background:rgba(6,78,59,.8);border:1px solid rgba(16,185,129,.4);color:var(--em3);font-weight:800}
+  .linkbtn{background:none;border:0;color:#94a3b8;text-decoration:underline;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;padding:0}
+
+  /* ---------- questions ---------- */
+  .q{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:11px}
+  .q:last-child{margin-bottom:0}
+  .q .stem{font-weight:800;color:var(--ink);font-size:13.5px;line-height:1.55}
+  .q .stem .num{color:#047857;font-weight:900}
+  .q .ar{direction:rtl;text-align:right;color:#475569;font-size:12.5px;margin-top:4px;line-height:1.6}
+  .opt{
+    display:flex;gap:9px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 11px;
+    background:#fff;margin-top:7px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink);line-height:1.45
+  }
+  .opt input{width:18px;height:18px;accent-color:var(--em);flex:0 0 auto;margin:0}
+  .opt.sel{border-color:var(--em);background:#ecfdf5}
+  .tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .tf-grid .opt{margin-top:0;justify-content:center}
+  .term-in{
+    width:100%;margin-top:9px;padding:11px 12px;border-radius:12px;border:2px solid #cbd5e1;
+    font-size:16px;font-weight:800;color:var(--ink);font-family:inherit;direction:ltr;text-align:left
+  }
+  .term-in:focus{outline:none;border-color:var(--em)}
+  .term-note{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
+
+  /* ---------- coding tasks ---------- */
+  .task{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;background:#fff}
+  .task:last-child{margin-bottom:0}
+  .task-head{background:#0f172a;padding:11px 13px}
+  .task-head .tnum{color:var(--em3);font-size:11px;font-weight:800;letter-spacing:.06em}
+  .task-head h3{margin:1px 0 0;color:#fff;font-size:14px;font-weight:800;line-height:1.3}
+  .task-head .ar{color:#94a3b8;font-size:12px;direction:rtl;text-align:right;margin-top:2px}
+  .task-body{padding:12px}
+  .steps{margin:0;padding:0;list-style:none}
+  .steps li{display:flex;gap:8px;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:6px;line-height:1.5}
+  .steps li .b{
+    flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:#d1fae5;color:#047857;
+    font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px
+  }
+  .steps li .ar{display:block;direction:rtl;text-align:right;color:#475569;font-weight:600;font-size:12px;margin-top:2px}
+  .sample{
+    background:#0f172a;color:#a7f3c9;border-radius:12px;padding:9px 11px;font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;line-height:1.55;white-space:pre-wrap;direction:ltr;text-align:left;margin-top:9px;overflow-wrap:anywhere
+  }
+  .sample b{display:block;color:#94a3b8;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.05em;margin-bottom:3px}
+  .editor-wrap{border:1px solid #1e293b;border-radius:14px;overflow:hidden;margin-top:10px}
+  textarea.code{
+    width:100%;display:block;min-height:170px;resize:vertical;background:var(--code-bg);color:var(--code-fg);
+    border:0;padding:11px;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:15px;line-height:1.55;
+    direction:ltr;text-align:left;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere
+  }
+  textarea.code:focus{outline:2px solid #1d4ed8;outline-offset:-2px}
+  .keys{display:flex;flex-wrap:wrap;gap:5px;background:#141d33;padding:7px;border-top:1px solid #1e293b}
+  .keys button{
+    font-family:ui-monospace,Consolas,monospace;font-size:15px;min-width:34px;height:33px;border:0;border-radius:8px;
+    background:#2b3a5e;color:#fff;cursor:pointer;padding:0 7px;line-height:1
+  }
+  .keys button:active{background:#059669}
+  .btns{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .btns button{border:0;border-radius:12px;font-weight:800;font-size:13px;padding:11px 12px;cursor:pointer;font-family:inherit}
+  .btn-run{background:var(--em);color:#fff;flex:1 1 130px}
+  .btn-run[disabled]{background:#94a3b8;cursor:not-allowed}
+  .btn-stop{background:var(--rose);color:#fff;flex:0 0 auto}
+  .btn-stop[disabled]{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+  .btn-clr{background:#e2e8f0;color:var(--ink);flex:0 0 auto}
+  .console{background:var(--code-bg);border-radius:14px;margin-top:10px;overflow:hidden;display:flex;flex-direction:column}
+  .console .cbar{background:#141d33;color:#94a3b8;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:6px 11px}
+  .console pre{
+    margin:0;padding:9px 11px;color:#a7f3c9;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;
+    font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:96px;max-height:240px;overflow:auto
+  }
+  .console .cerr{color:#fca5a5}
+  .console .csys{color:#93a4c4}
+  .console .cin{color:#fde68a;font-weight:800}
+  .inrow[hidden]{display:none}
+  .inrow{display:flex;gap:7px;padding:7px 10px;background:#101a33;align-items:center}
+  .inrow input{
+    flex:1;min-width:0;background:var(--code-bg);color:#fde68a;border:1.5px solid #3a4a75;border-radius:8px;
+    padding:8px 9px;font-size:16px;font-family:ui-monospace,Consolas,monospace
+  }
+  .inrow span{color:#94a3b8;font-size:11px;font-weight:800;flex:0 0 auto}
+
+  /* ---------- finish + result ---------- */
+  .btn-finish{
+    width:100%;margin-top:16px;padding:16px 14px;border:0;border-radius:16px;color:#fff;font-weight:800;font-size:15px;
+    background:linear-gradient(90deg,#059669,#0d9488);box-shadow:0 16px 26px -18px rgba(5,150,105,.95);cursor:pointer;font-family:inherit
+  }
+  .btn-finish[disabled]{background:#94a3b8;box-shadow:none;cursor:progress}
+  .res-hero{background:linear-gradient(135deg,#0f292e,#0d3b36 55%,#065f46);padding:18px 16px;color:#fff}
+  .res-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .big-score{font-size:46px;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .big-score small{font-size:20px;font-weight:800;color:#a7f3d0}
+  .pct-badge{display:inline-block;background:#fbbf24;color:#3b2a00;font-weight:900;padding:4px 13px;border-radius:999px;font-size:13px}
+  .res-msg{font-weight:800;margin-top:7px;font-size:14px}
+  .res-msg-ar{direction:rtl;text-align:right;color:#a7f3d0;font-size:12.5px;font-weight:700}
+  .res-who{margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);color:#cbd5e1;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+  .res-who b{color:#fff}
+  .res-body{padding:14px}
+  .breakdown{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .bd{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;background:var(--soft)}
+  .bd .l{font-size:11px;font-weight:800;color:var(--muted)}
+  .bd .v{font-size:14px;font-weight:900;color:var(--ink);margin-top:2px}
+  .status{margin-top:14px;padding:11px 12px;border-radius:14px;font-weight:800;font-size:12.5px;line-height:1.5}
+  .status.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+  .status.wait{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+  .status.bad{background:#fff1f2;color:#9f1239;border:1px solid #fecdd3}
+  .status button{margin-top:8px;border:0;border-radius:10px;padding:9px 14px;background:var(--em);color:#fff;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .rev-h{margin:18px 0 7px;font-size:13.5px;font-weight:900;color:var(--ink);border-left:4px solid var(--em);padding-left:9px}
+  .rev{list-style:none;margin:0;padding:0}
+  .rev li{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:#1e293b;line-height:1.5}
+  .rev li:last-child{border-bottom:0}
+  .rev .m{flex:0 0 auto;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .rev .y{background:var(--em2)}
+  .rev .n{background:var(--rose)}
+  .rev .why{display:block;color:#64748b;font-weight:600;font-size:11.5px;margin-top:2px;direction:rtl;text-align:right}
+  .rev .hint{display:block;color:#be123c;font-weight:700;font-size:11px;margin-top:3px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+  .note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <header class="hd">
+    <div class="hd-in">
+      <div class="hd-row">
+        <div class="hd-left">
+          <div class="logo">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M2 20h20"></path><path d="m9 9-2 2 2 2m6-4 2 2-2 2"></path></svg>
+          </div>
+          <div>
+            <span class="pill">Prep 3 • Unit 1 • Lesson 3</span>
+            <h1>Strings and Lists in Python Exam</h1>
+          </div>
+        </div>
+        <div class="grade-ar font-ar">الصف الثالث<br />الإعدادي</div>
+      </div>
+      <div class="prep">
+        <div class="prep-box">
+          <div class="prep-l">Prepared by</div>
+          <div class="prep-n">Mr Ahmed Mashhout</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="prog">
+    <div class="prog-in">
+      <div class="prog-lbl"><i></i><span>Progress:</span></div>
+      <div class="prog-track"><div id="progressBarFill"></div></div>
+      <div id="progressCounter">0 / 18</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="step1" class="card">
+    <div class="gate-hero">
+      <h2>Student Information</h2>
+      <p class="font-ar">بيانات الطالب (مطلوبة لتسجيل الدرجة)</p>
+      <div class="total-pill">Total: 20 Marks</div>
+    </div>
+    <div class="gate-body">
+      <div class="grid2">
+        <div class="mini"><div class="mini-t">True / False</div><div class="mini-v">5 Marks</div></div>
+        <div class="mini"><div class="mini-t">Multiple Choice</div><div class="mini-v">5 Marks</div></div>
+        <div class="mini"><div class="mini-t">Scientific Term</div><div class="mini-v">4 Marks</div></div>
+        <div class="mini em"><div class="mini-t">Python Coding</div><div class="mini-v">6 Marks</div></div>
+      </div>
+      <label class="fl" for="studentName">Student Name <span class="ar-in">(اسم الطالب)</span> <span class="req">*</span></label>
+      <input id="studentName" class="ti" type="text" placeholder="Enter your full name / اكتب اسمك..." autocomplete="name" />
+      <label class="fl" for="studentClass">Class / Group <span class="ar-in">(الفصل)</span> <span class="req">*</span></label>
+      <input id="studentClass" class="ti" type="text" placeholder="e.g. 3/1 or 3/2" />
+      <div id="step1Error" class="errbox hidden">
+        Please enter both your full name and class before starting the exam. / من فضلك اكتب اسمك وفصلك أولاً للدخول إلى الامتحان.
+      </div>
+      <button type="button" id="startBtn" class="btn-start">Start Exam &nbsp;/&nbsp; ابدأ الامتحان</button>
+      <p class="hint-line">
+        You will write Python code, press <b>Run</b>, and see the output immediately. Each task has its own editor and its own Run button.<br />
+        <span class="font-ar" style="display:block;margin-top:4px">هتكتب كود Python وتضغط <b>Run</b> وتشوف الناتج قدامك على طول. كل مهمة ليها محررها وزرار التشغيل بتاعها.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="step2" class="hidden">
+    <div class="stubar">
+      <div class="stuname">Student: <b id="activeStudentName"></b></div>
+      <div class="sturight">
+        <span class="stuclass">Class: <b id="activeStudentClass"></b></span>
+        <button type="button" id="editInfo" class="linkbtn">Edit Info</button>
+      </div>
+    </div>
+    <div id="examBody"></div>
+    <button type="button" id="finishBtn" class="btn-finish">Finish and see my score &nbsp;/&nbsp; أنهي الامتحان وشوف درجتي</button>
+  </section>
+
+  <section id="step3" class="hidden"></section>
+
+</main>
+
+<script>
+/* ===================== Google Form wiring =====================
+   Form "Ict3 Prep"  ->  responses sheet "Ict3 Prep (الردود)"
+   (spreadsheet id 1kOnI3YCOxjjqiKSGbNESCD3aScEHx00pVkkITSuAeEc)
+   Questions: Student Name / Class / Score  (Score carries "X / Y (Z%)")
+   ============================================================== */
+const GOOGLE_FORM_CONFIG = {
+  enabled: true,
+  actionUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeTl87re7-H-KQ_7CKcwY-sCxqomeHTzSCBrLvaIm7qc77gcA/formResponse",
+  entries: {
+    studentName: "entry.151874635",
+    studentClass: "entry.1437957044",
+    score: "entry.467006984"
+  }
+};
+
+/* ---------- small helpers used by the grading checks ---------- */
+function normLines(out) {
+  return String(out || '').split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+}
+function stripComments(c) { return String(c || '').replace(/#.*$/gm, ''); }
+function hasSeq(lines, seq) {
+  if (!seq.length) return true;
+  var i = 0;
+  for (var k = 0; k < lines.length; k++) {
+    if (lines[k] === seq[i]) { i++; if (i === seq.length) return true; }
+  }
+  return false;
+}
+
+/* ===================== The exam ===================== */
+const EXAM = {
+  tf: [
+    {
+      en: 'A string is a group of letters, numbers or symbols enclosed within quotation marks.',
+      ar: 'السلسلة النصية مجموعة من الحروف أو الأرقام أو الرموز محاطة بعلامات تنصيص.',
+      a: true,
+      why: 'ده تعريف الـ String في الدرس.'
+    },
+    {
+      en: '`len("Hello")` returns 4, because the word has 4 different letters.',
+      ar: 'الدالة `len("Hello")` بترجع 4، لأن الكلمة فيها 4 حروف مختلفة.',
+      a: false,
+      why: 'بترجع 5، لأن len() بتحسب كل الحروف حتى المكررة.'
+    },
+    {
+      en: 'If `text = "Hello"`, then `text[-1]` is the letter `o`.',
+      ar: 'لو `text = "Hello"` فإن `text[-1]` هي الحرف `o`.',
+      a: true,
+      why: 'الفهرس السالب -1 بيشير لآخر حرف في السلسلة.'
+    },
+    {
+      en: 'A string can be changed after it is created, but a list cannot be changed.',
+      ar: 'السلسلة النصية يمكن تعديلها بعد إنشائها، لكن القائمة لا يمكن تعديلها.',
+      a: false,
+      why: 'العكس: الـ String غير قابلة للتعديل (Immutable) والـ List قابلة للتعديل (Mutable).'
+    },
+    {
+      en: '`print("a" in "cat")` prints `True`.',
+      ar: '`print("a" in "cat")` بيطبع `True`.',
+      a: true,
+      why: 'المعامل in بيدور على حرف أو نص داخل السلسلة، والحرف a موجود في cat.'
+    }
+  ],
+
+  mcq: [
+    {
+      en: 'What does `print(len("Python"))` print?',
+      ar: '`print(len("Python"))` بيطبع إيه؟',
+      o: ['5', '6', '7'],
+      a: 1,
+      why: 'كلمة Python فيها 6 حروف.'
+    },
+    {
+      en: 'If `names = ["Ahmed", "Ali", "Sara"]`, what does `names[1]` give?',
+      ar: 'لو `names = ["Ahmed", "Ali", "Sara"]` فإن `names[1]` بترجع إيه؟',
+      o: ['"Ahmed"', '"Ali"', '"Sara"'],
+      a: 1,
+      why: 'الفهرسة بتبدأ من صفر، فـ names[1] هي العنصر التاني.'
+    },
+    {
+      en: 'Which method adds a new element to the end of a list?',
+      ar: 'أنهي دالة بتضيف عنصر جديد في آخر القائمة؟',
+      o: ['len()', 'upper()', 'append()'],
+      a: 2,
+      why: 'append() بتضيف العنصر الجديد في آخر القائمة.'
+    },
+    {
+      en: 'What does `print("hello".upper())` print?',
+      ar: '`print("hello".upper())` بيطبع إيه؟',
+      o: ['hello', 'Hello', 'HELLO'],
+      a: 2,
+      why: 'upper() بتحوّل كل حروف السلسلة لحروف كبيرة.'
+    },
+    {
+      en: 'What does `print(list("abc"))` print?',
+      ar: '`print(list("abc"))` بيطبع إيه؟',
+      o: [`'abc'`, `['a', 'b', 'c']`, `[abc]`],
+      a: 1,
+      why: 'list() بتحوّل السلسلة النصية إلى قائمة حروف.'
+    }
+  ],
+
+  terms: [
+    {
+      en: 'A group of letters, numbers or symbols enclosed within single or double quotation marks.',
+      ar: 'مجموعة من الحروف أو الأرقام أو الرموز محاطة بعلامات تنصيص مفردة أو مزدوجة.',
+      accept: ['string', 'str', 'سلسلة نصية', 'السلسلة النصية', 'سلسلة', 'نص', 'سترينج'],
+      show: 'String'
+    },
+    {
+      en: 'A function used to calculate the number of characters in a string.',
+      ar: 'دالة تُستخدم لحساب عدد الحروف الموجودة في السلسلة النصية.',
+      accept: ['len', 'دالة len', 'لين'],
+      show: 'len()'
+    },
+    {
+      en: 'An ordered collection of values enclosed within square brackets, and it can be modified after it is created.',
+      ar: 'مجموعة مرتبة من القيم محاطة بأقواس مربعة، ويمكن تعديلها بعد إنشائها.',
+      accept: ['list', 'قائمة', 'القائمة', 'ليست'],
+      show: 'List'
+    },
+    {
+      en: 'A number that shows the position of a character inside a string, and it starts from zero.',
+      ar: 'رقم يوضح موضع الحرف داخل السلسلة النصية، ويبدأ من الصفر.',
+      accept: ['index', 'فهرس', 'الفهرس', 'مؤشر', 'اندكس', 'إندكس'],
+      show: 'Index'
+    }
+  ],
+
+  tasks: [
+    {
+      en: 'Word length, first letter and last letter',
+      ar: 'طول الكلمة وأول حرف وآخر حرف',
+      steps: [
+        { en: 'Read a word from the user with `input()`.', ar: 'اقرأ كلمة من المستخدم باستخدام `input()`.' },
+        { en: 'Print the number of letters using `len()`, then the first letter, then the last letter. Put each value on its own line.', ar: 'اطبع عدد الحروف باستخدام `len()`، ثم أول حرف، ثم آخر حرف. كل قيمة في سطر لوحدها.' }
+      ],
+      sample: 'Enter a word: Python\n6\nP\nn',
+      starter: '# Task 1: print the length, then the first letter, then the last letter\nword = input("Enter a word: ")\n',
+      checks: [
+        { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['Python'])).ok },
+        { en: 'For the word `Python` it prints `6`, then `P`, then `n`.', ar: 'للكلمة `Python` بيطبع `6` ثم `P` ثم `n`.', test: async R => { const r = await R.run(['Python']); return r.ok && hasSeq(normLines(r.out), ['6', 'P', 'n']); } },
+        { en: 'For the word `Ahmed` it prints `5`, then `A`, then `d`.', ar: 'للكلمة `Ahmed` بيطبع `5` ثم `A` ثم `d`.', test: async R => { const r = await R.run(['Ahmed']); return r.ok && hasSeq(normLines(r.out), ['5', 'A', 'd']); } }
+      ]
+    },
+    {
+      en: 'The last two letters with a negative index',
+      ar: 'آخر حرفين باستخدام الفهرس السالب',
+      steps: [
+        { en: 'Read a word from the user with `input()`.', ar: 'اقرأ كلمة من المستخدم باستخدام `input()`.' },
+        { en: 'Print the last letter using `word[-1]`, then the letter before it using `word[-2]`.', ar: 'اطبع آخر حرف باستخدام `word[-1]`، ثم الحرف اللي قبله باستخدام `word[-2]`.' }
+      ],
+      sample: 'Enter a word: Sara\na\nr',
+      starter: '# Task 2: print the last letter, then the letter before it\nword = input("Enter a word: ")\n',
+      checks: [
+        { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['Sara'])).ok },
+        { en: 'For the word `Sara` it prints `a`, then `r`.', ar: 'للكلمة `Sara` بيطبع `a` ثم `r`.', test: async R => { const r = await R.run(['Sara']); return r.ok && hasSeq(normLines(r.out), ['a', 'r']); } },
+        { en: 'For the word `Computer` it prints `r`, then `e`.', ar: 'للكلمة `Computer` بيطبع `r` ثم `e`.', test: async R => { const r = await R.run(['Computer']); return r.ok && hasSeq(normLines(r.out), ['r', 'e']); } }
+      ]
+    },
+    {
+      en: 'Capital letters and searching inside a word',
+      ar: 'الحروف الكبيرة والبحث داخل الكلمة',
+      steps: [
+        { en: 'Read a word from the user with `input()`.', ar: 'اقرأ كلمة من المستخدم باستخدام `input()`.' },
+        { en: 'Print the word in capital letters using `upper()`.', ar: 'اطبع الكلمة بحروف كبيرة باستخدام `upper()`.' },
+        { en: 'Print `True` if the letter `a` is inside the word, otherwise print `False`. Use the `in` operator.', ar: 'اطبع `True` لو حرف `a` موجود في الكلمة، وغير كده اطبع `False`. استخدم المعامل `in`.' }
+      ],
+      sample: 'Enter a word: cat\nCAT\nTrue',
+      starter: '# Task 3: print the word in capitals, then True or False for the letter a\nword = input("Enter a word: ")\n',
+      checks: [
+        { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['cat'])).ok },
+        { en: 'For the word `cat` it prints `CAT`, then `True`.', ar: 'للكلمة `cat` بيطبع `CAT` ثم `True`.', test: async R => { const r = await R.run(['cat']); return r.ok && hasSeq(normLines(r.out), ['CAT', 'True']); } },
+        { en: 'For the word `Dog` it prints `DOG`, then `False`.', ar: 'للكلمة `Dog` بيطبع `DOG` ثم `False`.', test: async R => { const r = await R.run(['Dog']); return r.ok && hasSeq(normLines(r.out), ['DOG', 'False']); } }
+      ]
+    },
+    {
+      en: 'Add a city to a list and print the list',
+      ar: 'إضافة مدينة إلى قائمة وطباعة القائمة',
+      steps: [
+        { en: 'The list `cities` is ready in the starter code.', ar: 'القائمة `cities` جاهزة في الكود اللي قدامك.' },
+        { en: 'Add `"Aswan"` to the end of the list using `append()`.', ar: 'أضف `"Aswan"` في آخر القائمة باستخدام `append()`.' },
+        { en: 'Print every city on its own line using a `for` loop.', ar: 'اطبع كل مدينة في سطر لوحدها باستخدام حلقة `for`.' }
+      ],
+      sample: 'Cairo\nAlex\nGiza\nAswan',
+      starter: '# Task 4: add Aswan to the list, then print every city\ncities = ["Cairo", "Alex", "Giza"]\n',
+      checks: [
+        { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run([])).ok },
+        { en: 'It prints `Cairo`, `Alex`, `Giza`, `Aswan` — each on its own line, in this order.', ar: 'بيطبع `Cairo` ثم `Alex` ثم `Giza` ثم `Aswan`، كل واحدة في سطر.', test: async R => { const r = await R.run([]); return r.ok && hasSeq(normLines(r.out), ['Cairo', 'Alex', 'Giza', 'Aswan']); } },
+        { en: 'The code uses `append()` and a `for` loop.', ar: 'الكود بيستخدم `append()` وحلقة `for`.', test: async R => /\bappend\s*\(/.test(stripComments(R.code)) && /\bfor\b/.test(stripComments(R.code)) }
+      ]
+    }
+  ]
+};
+
+const MARKS = { tf: 1, mcq: 1, term: 1, task: 1.5 };
+const TOTAL_MARKS = 20;
+const TOTAL_STEPS = 18;
+(function (root) {
+'use strict';
+class PyFloat { constructor(v){ this.v = v; } }
+class PyError extends Error {
+  constructor(type, msg, line){ super(type + ': ' + msg); this.ptype = type; this.pmsg = msg; this.line = line || null; }
+}
+const BREAK = { brk: 1 }, CONT = { cont: 1 };
+const KW = new Set(['if','elif','else','for','while','in','not','and','or','is','True','False','None','pass','break','continue',
+  'def','class','import','from','return','try','except','finally','with','lambda','del','global','nonlocal','raise','assert','yield','as']);
+const UNSUP = new Set(['def','class','import','from','return','try','except','finally','with','lambda','del','global','nonlocal','raise','assert','yield','as']);
+
+/* ---------- helpers ---------- */
+const isF = x => x instanceof PyFloat;
+const isInt = x => typeof x === 'number' || typeof x === 'boolean';
+const isNum = x => isInt(x) || isF(x);
+const num = x => typeof x === 'boolean' ? (x ? 1 : 0) : isF(x) ? x.v : x;
+function typeName(x){
+  if (x === null) return 'NoneType'; if (typeof x === 'boolean') return 'bool'; if (typeof x === 'number') return 'int';
+  if (isF(x)) return 'float'; if (typeof x === 'string') return 'str'; if (Array.isArray(x)) return 'list'; return 'object';
+}
+function fmtFloat(v){
+  if (Number.isNaN(v)) return 'nan';
+  if (!Number.isFinite(v)) return v > 0 ? 'inf' : '-inf';
+  if (Number.isInteger(v) && Math.abs(v) < 1e16) return v.toFixed(1);
+  let s = String(v);
+  if (s.indexOf('e') >= 0) s = s.replace(/e([+-])(\d)$/, 'e$10$2');
+  return s;
+}
+function pyStr(x){
+  if (x === null) return 'None'; if (x === true) return 'True'; if (x === false) return 'False';
+  if (typeof x === 'number') return String(x); if (isF(x)) return fmtFloat(x.v);
+  if (typeof x === 'string') return x;
+  if (Array.isArray(x)) return '[' + x.map(pyRepr).join(', ') + ']';
+  return String(x);
+}
+function pyRepr(x){
+  if (typeof x === 'string') {
+    const q = x.indexOf("'") >= 0 && x.indexOf('"') < 0 ? '"' : "'";
+    let s = x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\t/g, '\\t');
+    if (q === "'") s = s.replace(/'/g, "\\'");
+    return q + s + q;
+  }
+  return pyStr(x);
+}
+function truthy(x){
+  if (x === null || x === false) return false; if (x === true) return true;
+  if (typeof x === 'number') return x !== 0; if (isF(x)) return x.v !== 0;
+  if (typeof x === 'string' || Array.isArray(x)) return x.length > 0; return true;
+}
+function eq(a, b){
+  if (isNum(a) && isNum(b)) return num(a) === num(b);
+  if (typeof a === 'string' && typeof b === 'string') return a === b;
+  if (a === null || b === null) return a === b;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => eq(v, b[i]));
+  return false;
+}
+function roundHalfEven(x){ if (Math.abs(x % 1) === 0.5) return 2 * Math.round(x / 2); return Math.round(x); }
+
+/* ---------- tokenizer ---------- */
+function readString(src, i, line, prefix){
+  const q = src[i]; const triple = src.substr(i, 3) === q + q + q; const raw = /r/i.test(prefix);
+  let j = i + (triple ? 3 : 1), out = '';
+  for (;;) {
+    if (j >= src.length) throw new PyError('SyntaxError', triple ? 'unterminated triple-quoted string literal' : 'unterminated string literal', line);
+    const ch = src[j];
+    if (triple) { if (src.substr(j, 3) === q + q + q) { j += 3; break; } }
+    else { if (ch === q) { j++; break; } if (ch === '\n') throw new PyError('SyntaxError', 'unterminated string literal', line); }
+    if (ch === '\\' && !raw) {
+      const nx = src[j + 1]; const map = { n:'\n', t:'\t', '\\':'\\', "'":"'", '"':'"', r:'\r', '0':'\0' };
+      if (nx !== undefined && Object.prototype.hasOwnProperty.call(map, nx)) { out += map[nx]; j += 2; continue; }
+      if (nx === '\n') { j += 2; line++; continue; }
+      out += '\\'; j++; continue;
+    }
+    if (ch === '\n') line++;
+    out += ch; j++;
+  }
+  return { val: out, end: j, line };
+}
+function tokenize(src){
+  src = src.replace(/\r\n?/g, '\n');
+  const toks = [], indents = [0]; let i = 0, line = 1, depth = 0, atStart = true; const n = src.length;
+  const push = (t, v) => toks.push({ t, v, line });
+  while (i < n) {
+    if (atStart && depth === 0) {
+      let col = 0, j = i;
+      while (j < n && (src[j] === ' ' || src[j] === '\t')) { col += src[j] === '\t' ? 4 : 1; j++; }
+      if (j >= n) { i = j; break; }
+      if (src[j] === '\n' || src[j] === '#') { while (j < n && src[j] !== '\n') j++; i = j + 1; line++; continue; }
+      if (col > indents[indents.length - 1]) { indents.push(col); push('INDENT'); }
+      else {
+        while (col < indents[indents.length - 1]) { indents.pop(); push('DEDENT'); }
+        if (col !== indents[indents.length - 1]) throw new PyError('IndentationError', 'unindent does not match any outer indentation level', line);
+      }
+      i = j; atStart = false;
+    }
+    const c = src[i];
+    if (c === '\n') { i++; if (depth === 0) { push('NEWLINE'); atStart = true; } line++; continue; }
+    if (c === ' ' || c === '\t') { i++; continue; }
+    if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '\\' && src[i + 1] === '\n') { i += 2; line++; continue; }
+    const pm = /^([fFrRbBuU]{1,2})(['"])/.exec(src.substr(i, 3));
+    if (pm || c === '"' || c === "'") {
+      const prefix = pm ? pm[1] : ''; const st = readString(src, i + prefix.length, line, prefix);
+      push(/f/i.test(prefix) ? 'FSTR' : 'STR', st.val); line = st.line; i = st.end; continue;
+    }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      const m = /^(\d+(\.\d*)?([eE][+-]?\d+)?|\.\d+([eE][+-]?\d+)?)/.exec(src.slice(i));
+      const s = m[0]; i += s.length;
+      if (/[A-Za-z_]/.test(src[i] || '')) throw new PyError('SyntaxError', 'invalid decimal literal', line);
+      if (/[.eE]/.test(s)) push('FLOAT', parseFloat(s)); else push('INT', parseInt(s, 10));
+      continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i)); i += m[0].length;
+      push(KW.has(m[0]) ? 'KW' : 'NAME', m[0]); continue;
+    }
+    const three = src.substr(i, 3), two = src.substr(i, 2);
+    if (three === '//=' || three === '**=') { push('OP', three); i += 3; continue; }
+    if (['==','!=','<=','>=','+=','-=','*=','/=','%=','//','**'].indexOf(two) >= 0) { push('OP', two); i += 2; continue; }
+    if ('+-*/%<>=()[],:.'.indexOf(c) >= 0) {
+      if (c === '(' || c === '[') depth++; if (c === ')' || c === ']') depth = Math.max(0, depth - 1);
+      push('OP', c); i++; continue;
+    }
+    if (c === '{' || c === '}') throw new PyError('NotSupported', 'dictionaries and sets are not supported in this test', line);
+    throw new PyError('SyntaxError', "invalid character '" + c + "'", line);
+  }
+  if (toks.length && toks[toks.length - 1].t !== 'NEWLINE') push('NEWLINE');
+  while (indents.length > 1) { indents.pop(); push('DEDENT'); }
+  push('EOF');
+  return toks;
+}
+
+/* ---------- parser ---------- */
+function parse(toks, exprOnly){
+  let p = 0;
+  const cur = () => toks[p];
+  const isT = (t, v) => toks[p].t === t && (v === undefined || toks[p].v === v);
+  const synErr = (msg) => new PyError('SyntaxError', msg || 'invalid syntax', toks[Math.min(p, toks.length - 1)].line);
+  const take = (t, v) => { if (!isT(t, v)) throw synErr(); return toks[p++]; };
+  const acc = (t, v) => { if (isT(t, v)) { p++; return true; } return false; };
+
+  function block(){
+    take('OP', ':');
+    if (acc('NEWLINE')) {
+      if (!isT('INDENT')) throw new PyError('IndentationError', 'expected an indented block', cur().line);
+      p++; const body = [];
+      while (!isT('DEDENT') && !isT('EOF')) { if (acc('NEWLINE')) continue; body.push(stmt()); }
+      acc('DEDENT'); return body;
+    }
+    return [simple()];
+  }
+  function stmt(){
+    const t = cur();
+    if (t.t === 'KW') {
+      if (UNSUP.has(t.v)) throw new PyError('NotSupported', "'" + t.v + "' is not supported in this test", t.line);
+      if (t.v === 'if') return ifStmt();
+      if (t.v === 'for') return forStmt();
+      if (t.v === 'while') { p++; const c = expr(); return { k:'while', c, body: block(), line: t.line }; }
+      if (t.v === 'elif' || t.v === 'else') throw synErr();
+    }
+    if (t.t === 'INDENT') throw new PyError('IndentationError', 'unexpected indent', t.line);
+    return simple();
+  }
+  function ifStmt(){
+    const line = cur().line; p++; const branches = []; let els = null;
+    branches.push([expr(), block()]);
+    while (isT('KW', 'elif')) { p++; branches.push([expr(), block()]); }
+    if (isT('KW', 'else')) { p++; els = block(); }
+    return { k:'if', branches, els, line };
+  }
+  function forStmt(){
+    const line = cur().line; p++;
+    const name = take('NAME').v;
+    if (isT('OP', ',')) throw new PyError('NotSupported', 'tuple unpacking is not supported in this test', line);
+    take('KW', 'in'); const it = expr();
+    return { k:'for', name, it, body: block(), line };
+  }
+  function simple(){
+    const t = cur(); let node;
+    if (t.t === 'KW' && (t.v === 'pass' || t.v === 'break' || t.v === 'continue')) { p++; node = { k: t.v, line: t.line }; }
+    else {
+      const e = expr();
+      if (isT('OP', ',')) throw new PyError('NotSupported', 'tuples are not supported in this test', cur().line);
+      if (isT('OP', '=')) {
+        const targets = [e];
+        while (acc('OP', '=')) { const v = expr(); if (isT('OP', '=')) targets.push(v); else { node = { k:'assign', targets, v, line: t.line }; } }
+        targets.forEach(tg => { if (tg.k !== 'name' && tg.k !== 'index') throw new PyError('SyntaxError', 'cannot assign to expression', t.line); });
+      } else if (cur().t === 'OP' && ['+=','-=','*=','/=','%=','//=','**='].indexOf(cur().v) >= 0) {
+        const op = cur().v.slice(0, -1); p++; const v = expr();
+        if (e.k !== 'name' && e.k !== 'index') throw new PyError('SyntaxError', 'illegal expression for augmented assignment', t.line);
+        node = { k:'aug', op, target: e, v, line: t.line };
+      } else node = { k:'expr', e, line: t.line };
+    }
+    if (!isT('EOF') && !isT('DEDENT')) take('NEWLINE');
+    return node;
+  }
+  function expr(){
+    const e = orE();
+    if (isT('KW', 'if')) { const line = cur().line; p++; const c = orE(); take('KW', 'else'); const f = expr(); return { k:'ternary', c, t: e, f, line }; }
+    return e;
+  }
+  function orE(){ let l = andE(); while (isT('KW', 'or')) { const line = cur().line; p++; l = { k:'or', l, r: andE(), line }; } return l; }
+  function andE(){ let l = notE(); while (isT('KW', 'and')) { const line = cur().line; p++; l = { k:'and', l, r: notE(), line }; } return l; }
+  function notE(){ if (isT('KW', 'not')) { const line = cur().line; p++; return { k:'not', e: notE(), line }; } return cmpE(); }
+  function cmpE(){
+    const first = arith(); const ops = [], rest = [];
+    for (;;) {
+      const t = cur(); let op = null;
+      if (t.t === 'OP' && ['==','!=','<','>','<=','>='].indexOf(t.v) >= 0) { op = t.v; p++; }
+      else if (t.t === 'KW' && t.v === 'in') { op = 'in'; p++; }
+      else if (t.t === 'KW' && t.v === 'not' && toks[p + 1].t === 'KW' && toks[p + 1].v === 'in') { op = 'not in'; p += 2; }
+      else if (t.t === 'KW' && t.v === 'is') { p++; if (isT('KW', 'not')) { p++; op = 'is not'; } else op = 'is'; }
+      if (!op) break; ops.push(op); rest.push(arith());
+    }
+    return ops.length ? { k:'cmp', first, ops, rest, line: first.line } : first;
+  }
+  function arith(){
+    let l = term();
+    while (cur().t === 'OP' && (cur().v === '+' || cur().v === '-')) { const op = cur().v, line = cur().line; p++; l = { k:'bin', op, l, r: term(), line }; }
+    return l;
+  }
+  function term(){
+    let l = factor();
+    while (cur().t === 'OP' && ['*','/','//','%'].indexOf(cur().v) >= 0) { const op = cur().v, line = cur().line; p++; l = { k:'bin', op, l, r: factor(), line }; }
+    return l;
+  }
+  function factor(){
+    if (cur().t === 'OP' && (cur().v === '-' || cur().v === '+')) { const op = cur().v, line = cur().line; p++; return { k:'neg', op, e: factor(), line }; }
+    return power();
+  }
+  function power(){
+    const b = postfix();
+    if (isT('OP', '**')) { const line = cur().line; p++; return { k:'bin', op:'**', l: b, r: factor(), line }; }
+    return b;
+  }
+  function args(){
+    const a = [], kw = {};
+    if (isT('OP', ')')) return { a, kw };
+    for (;;) {
+      if (isT('NAME') && toks[p + 1].t === 'OP' && toks[p + 1].v === '=') { const nm = take('NAME').v; p++; kw[nm] = expr(); }
+      else a.push(expr());
+      if (!acc('OP', ',')) break; if (isT('OP', ')')) break;
+    }
+    return { a, kw };
+  }
+  function postfix(){
+    let e = atom();
+    for (;;) {
+      const t = cur();
+      if (isT('OP', '(')) {
+        p++; const r = args(); take('OP', ')');
+        if (e.k !== 'name') throw new PyError('NotSupported', 'this kind of function call is not supported in this test', t.line);
+        e = { k:'call', name: e.v, a: r.a, kw: r.kw, line: t.line };
+      } else if (isT('OP', '[')) {
+        p++; const i = expr();
+        if (isT('OP', ':')) throw new PyError('NotSupported', 'slicing is not supported in this test', t.line);
+        take('OP', ']'); e = { k:'index', o: e, i, line: t.line };
+      } else if (isT('OP', '.')) {
+        p++; const nm = take('NAME').v;
+        if (!isT('OP', '(')) throw new PyError('NotSupported', 'attributes are not supported in this test', t.line);
+        p++; const r = args(); take('OP', ')'); e = { k:'mcall', o: e, name: nm, a: r.a, kw: r.kw, line: t.line };
+      } else break;
+    }
+    return e;
+  }
+  function atom(){
+    const t = cur();
+    if (t.t === 'INT') { p++; return { k:'lit', v: t.v, line: t.line }; }
+    if (t.t === 'FLOAT') { p++; return { k:'lit', v: new PyFloat(t.v), line: t.line }; }
+    if (t.t === 'STR' || t.t === 'FSTR') {
+      let parts = [];
+      while (isT('STR') || isT('FSTR')) { const s = cur(); p++; if (s.t === 'FSTR') parts = parts.concat(parseF(s.v, s.line)); else parts.push(s.v); }
+      if (parts.every(x => typeof x === 'string')) return { k:'lit', v: parts.join(''), line: t.line };
+      return { k:'fstr', parts, line: t.line };
+    }
+    if (t.t === 'NAME') { p++; return { k:'name', v: t.v, line: t.line }; }
+    if (t.t === 'KW' && (t.v === 'True' || t.v === 'False' || t.v === 'None')) { p++; return { k:'lit', v: t.v === 'True' ? true : t.v === 'False' ? false : null, line: t.line }; }
+    if (t.t === 'OP' && t.v === '(') {
+      p++; if (isT('OP', ')')) throw new PyError('NotSupported', 'tuples are not supported in this test', t.line);
+      const e = expr(); if (isT('OP', ',')) throw new PyError('NotSupported', 'tuples are not supported in this test', t.line);
+      take('OP', ')'); return e;
+    }
+    if (t.t === 'OP' && t.v === '[') {
+      p++; const items = [];
+      if (!isT('OP', ']')) for (;;) { items.push(expr()); if (!acc('OP', ',')) break; if (isT('OP', ']')) break; }
+      take('OP', ']'); return { k:'list', items, line: t.line };
+    }
+    throw synErr();
+  }
+  function parseF(s, line){
+    const parts = []; let buf = '', i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === '{' && s[i + 1] === '{') { buf += '{'; i += 2; continue; }
+      if (c === '}' && s[i + 1] === '}') { buf += '}'; i += 2; continue; }
+      if (c === '{') {
+        if (buf) { parts.push(buf); buf = ''; }
+        let j = i + 1, d = 0, spec = null, q = null; let e = '';
+        for (; j < s.length; j++) {
+          const ch = s[j];
+          if (q) { e += ch; if (ch === q) q = null; continue; }
+          if (ch === '"' || ch === "'") { q = ch; e += ch; continue; }
+          if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--;
+          if (d === 0 && ch === ':') { spec = ''; j++; while (j < s.length && s[j] !== '}') { spec += s[j]; j++; } break; }
+          if (d === 0 && ch === '}') break;
+          e += ch;
+        }
+        if (j >= s.length) throw new PyError('SyntaxError', "f-string: expecting '}'", line);
+        let conv = null; const cm = /!([rs])$/.exec(e); if (cm) { conv = cm[1]; e = e.slice(0, -2); }
+        if (!e.trim()) throw new PyError('SyntaxError', 'f-string: empty expression not allowed', line);
+        const sub = tokenize(e.trim()); for (const tk of sub) tk.line = line;
+        const node = parse(sub, true);
+        parts.push({ e: node, spec, conv }); i = j + 1; continue;
+      }
+      buf += c; i++;
+    }
+    if (buf) parts.push(buf);
+    return parts;
+  }
+
+  if (exprOnly) { const e = expr(); while (acc('NEWLINE')); if (!isT('EOF')) throw synErr(); return e; }
+  const prog = [];
+  while (!isT('EOF')) { if (acc('NEWLINE')) continue; prog.push(stmt()); }
+  return prog;
+}
+
+/* ---------- operations ---------- */
+function binop(op, a, b, line){
+  if (op === '+') {
+    if (typeof a === 'string' && typeof b === 'string') return a + b;
+    if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+    if (typeof a === 'string') throw new PyError('TypeError', 'can only concatenate str (not "' + typeName(b) + '") to str', line);
+    if (typeof b === 'string' && isNum(a)) throw new PyError('TypeError', "unsupported operand type(s) for +: '" + typeName(a) + "' and 'str'", line);
+  }
+  if (op === '*') {
+    if (typeof a === 'string' && isInt(b)) return num(b) > 0 ? a.repeat(num(b)) : '';
+    if (typeof b === 'string' && isInt(a)) return num(a) > 0 ? b.repeat(num(a)) : '';
+    if (Array.isArray(a) && isInt(b)) { let r = []; for (let k = 0; k < num(b); k++) r = r.concat(a); return r; }
+    if ((typeof a === 'string' || Array.isArray(a)) && !isInt(b)) throw new PyError('TypeError', "can't multiply sequence by non-int of type '" + typeName(b) + "'", line);
+    if ((typeof b === 'string' || Array.isArray(b)) && !isInt(a)) throw new PyError('TypeError', "can't multiply sequence by non-int of type '" + typeName(a) + "'", line);
+  }
+  if (op === '%' && typeof a === 'string' && a.indexOf('%') < 0) throw new PyError('TypeError', 'not all arguments converted during string formatting', line);
+  if (op === '%' && typeof a === 'string') throw new PyError('NotSupported', 'string % formatting is not supported in this test (use f-strings)', line);
+  if (isNum(a) && isNum(b)) {
+    const x = num(a), y = num(b), f = isF(a) || isF(b); let r;
+    switch (op) {
+      case '+': r = x + y; break;
+      case '-': r = x - y; break;
+      case '*': r = x * y; break;
+      case '/': if (y === 0) throw new PyError('ZeroDivisionError', 'division by zero', line); return new PyFloat(x / y);
+      case '//': if (y === 0) throw new PyError('ZeroDivisionError', f ? 'float floor division by zero' : 'integer division or modulo by zero', line); r = Math.floor(x / y); break;
+      case '%': if (y === 0) throw new PyError('ZeroDivisionError', f ? 'float modulo' : 'integer modulo by zero', line); r = x % y; if (r !== 0 && (r < 0) !== (y < 0)) r += y; break;
+      case '**': if (x === 0 && y < 0) throw new PyError('ZeroDivisionError', '0.0 cannot be raised to a negative power', line); r = Math.pow(x, y); if (!f && y < 0) return new PyFloat(r); break;
+    }
+    return f ? new PyFloat(r) : r;
+  }
+  throw new PyError('TypeError', "unsupported operand type(s) for " + op + ": '" + typeName(a) + "' and '" + typeName(b) + "'", line);
+}
+function order(op, a, b, line){
+  let c;
+  if (isNum(a) && isNum(b)) c = num(a) < num(b) ? -1 : num(a) > num(b) ? 1 : 0;
+  else if (typeof a === 'string' && typeof b === 'string') c = a < b ? -1 : a > b ? 1 : 0;
+  else throw new PyError('TypeError', "'" + op + "' not supported between instances of '" + typeName(a) + "' and '" + typeName(b) + "'", line);
+  return op === '<' ? c < 0 : op === '>' ? c > 0 : op === '<=' ? c <= 0 : c >= 0;
+}
+function contains(a, b, line){
+  if (typeof b === 'string') { if (typeof a !== 'string') throw new PyError('TypeError', "'in <string>' requires string as left operand, not " + typeName(a), line); return b.indexOf(a) >= 0; }
+  if (Array.isArray(b)) return b.some(v => eq(v, a));
+  throw new PyError('TypeError', "argument of type '" + typeName(b) + "' is not iterable", line);
+}
+function formatValue(v, spec, line){
+  if (!spec) return pyStr(v);
+  const m = /^(?:(.)?([<>^=]))?([+\- ])?(0)?(\d+)?(,)?(?:\.(\d+))?([bdeEfFgGosxX%])?$/.exec(spec);
+  if (!m) throw new PyError('ValueError', "Invalid format specifier '" + spec + "'", line);
+  let [, fill, align, sign, zero, width, comma, prec, type] = m;
+  let s;
+  if (type === 'f' || type === 'F') { if (!isNum(v)) throw new PyError('ValueError', "Unknown format code 'f' for object of type '" + typeName(v) + "'", line); s = Math.abs(num(v)).toFixed(prec === undefined ? 6 : +prec); if (num(v) < 0 || Object.is(num(v), -0)) s = '-' + s; }
+  else if (type === 'd') { if (!isInt(v)) throw new PyError('ValueError', "Unknown format code 'd' for object of type '" + typeName(v) + "'", line); s = String(num(v)); }
+  else if (type === '%') { s = (num(v) * 100).toFixed(prec === undefined ? 6 : +prec) + '%'; }
+  else if (type === 'e') { s = num(v).toExponential(prec === undefined ? 6 : +prec).replace(/e([+-])(\d)$/, 'e$10$2'); }
+  else { s = pyStr(v); if (prec !== undefined && typeof v === 'string') s = s.slice(0, +prec); }
+  if (comma && /^-?\d/.test(s)) { const parts = s.split('.'); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); s = parts.join('.'); }
+  if (sign === '+' && isNum(v) && num(v) >= 0) s = '+' + s;
+  if (width !== undefined && s.length < +width) {
+    const w = +width; const isn = isNum(v);
+    if (zero && !align) { const neg = /^[+-]/.test(s) ? s[0] : ''; s = neg + s.slice(neg.length).padStart(w - neg.length, '0'); }
+    else { const f = fill || ' '; const al = align || (isn ? '>' : '<'); const pad = w - s.length;
+      s = al === '<' ? s + f.repeat(pad) : al === '>' ? f.repeat(pad) + s : f.repeat(Math.floor(pad / 2)) + s + f.repeat(pad - Math.floor(pad / 2)); }
+  }
+  return s;
+}
+
+/* ---------- interpreter ---------- */
+class Interp {
+  constructor(opts){ this.o = opts; this.g = Object.create(null); this.steps = 0; this.max = opts.maxSteps || 300000; this.aborted = false; }
+  tick(line){
+    if (this.aborted) throw new PyError('KeyboardInterrupt', 'Program stopped', line);
+    if (++this.steps > this.max) throw new PyError('TimeoutError', 'The program ran for too long (maybe an infinite loop)', line);
+  }
+  async tock(){ if (this.steps % 2500 === 0) await new Promise(r => setTimeout(r, 0)); }
+  async execBlock(b){ for (const s of b) await this.exec(s); }
+  async exec(s){
+    this.tick(s.line); await this.tock();
+    switch (s.k) {
+      case 'expr': await this.ev(s.e); return;
+      case 'pass': return;
+      case 'break': throw BREAK;
+      case 'continue': throw CONT;
+      case 'assign': { const v = await this.ev(s.v); for (const t of s.targets) await this.assign(t, v); return; }
+      case 'aug': { const cur = await this.ev(s.target); const v = await this.ev(s.v); await this.assign(s.target, binop(s.op, cur, v, s.line)); return; }
+      case 'if':
+        for (const [c, b] of s.branches) if (truthy(await this.ev(c))) { await this.execBlock(b); return; }
+        if (s.els) await this.execBlock(s.els); return;
+      case 'while':
+        while (truthy(await this.ev(s.c))) {
+          this.tick(s.line); await this.tock();
+          try { await this.execBlock(s.body); } catch (e) { if (e === BREAK) break; if (e === CONT) continue; throw e; }
+        }
+        return;
+      case 'for': {
+        const it = this.iter(await this.ev(s.it), s.line);
+        for (const v of it) {
+          this.g[s.name] = v; this.tick(s.line); await this.tock();
+          try { await this.execBlock(s.body); } catch (e) { if (e === BREAK) break; if (e === CONT) continue; throw e; }
+        }
+        return;
+      }
+    }
+  }
+  iter(x, line){
+    if (Array.isArray(x)) return x.slice(); if (typeof x === 'string') return x.split('');
+    throw new PyError('TypeError', "'" + typeName(x) + "' object is not iterable", line);
+  }
+  async assign(t, v){
+    if (t.k === 'name') { this.g[t.v] = v; return; }
+    const o = await this.ev(t.o), i = await this.ev(t.i);
+    if (!Array.isArray(o)) throw new PyError('TypeError', "'" + typeName(o) + "' object does not support item assignment", t.line);
+    if (!isInt(i)) throw new PyError('TypeError', 'list indices must be integers', t.line);
+    let k = num(i); if (k < 0) k += o.length;
+    if (k < 0 || k >= o.length) throw new PyError('IndexError', 'list assignment index out of range', t.line);
+    o[k] = v;
+  }
+  async ev(e){
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'name': {
+        if (e.v in this.g) return this.g[e.v];
+        throw new PyError('NameError', "name '" + e.v + "' is not defined", e.line);
+      }
+      case 'list': { const r = []; for (const x of e.items) r.push(await this.ev(x)); return r; }
+      case 'fstr': {
+        let out = '';
+        for (const p of e.parts) {
+          if (typeof p === 'string') { out += p; continue; }
+          let v = await this.ev(p.e); if (p.conv === 'r') v = pyRepr(v); else if (p.conv === 's') v = pyStr(v);
+          out += formatValue(v, p.spec, e.line);
+        }
+        return out;
+      }
+      case 'bin': { const a = await this.ev(e.l); const b = await this.ev(e.r); return binop(e.op, a, b, e.line); }
+      case 'neg': {
+        const v = await this.ev(e.e);
+        if (!isNum(v)) throw new PyError('TypeError', "bad operand type for unary " + e.op + ": '" + typeName(v) + "'", e.line);
+        if (e.op === '+') return isF(v) ? v : num(v);
+        return isF(v) ? new PyFloat(-v.v) : -num(v);
+      }
+      case 'ternary': return truthy(await this.ev(e.c)) ? await this.ev(e.t) : await this.ev(e.f);
+      case 'not': return !truthy(await this.ev(e.e));
+      case 'and': { const a = await this.ev(e.l); return truthy(a) ? await this.ev(e.r) : a; }
+      case 'or': { const a = await this.ev(e.l); return truthy(a) ? a : await this.ev(e.r); }
+      case 'cmp': {
+        let a = await this.ev(e.first);
+        for (let i = 0; i < e.ops.length; i++) {
+          const b = await this.ev(e.rest[i]); const op = e.ops[i]; let r;
+          if (op === '==') r = eq(a, b); else if (op === '!=') r = !eq(a, b);
+          else if (op === 'in') r = contains(a, b, e.line); else if (op === 'not in') r = !contains(a, b, e.line);
+          else if (op === 'is') r = a === b || (isNum(a) && isNum(b) && typeof a === typeof b && num(a) === num(b)); else if (op === 'is not') r = !(a === b);
+          else r = order(op, a, b, e.line);
+          if (!r) return false; a = b;
+        }
+        return true;
+      }
+      case 'index': {
+        const o = await this.ev(e.o), i = await this.ev(e.i);
+        if (!isInt(i)) throw new PyError('TypeError', (Array.isArray(o) ? 'list' : 'string') + ' indices must be integers or slices, not ' + typeName(i), e.line);
+        if (typeof o !== 'string' && !Array.isArray(o)) throw new PyError('TypeError', "'" + typeName(o) + "' object is not subscriptable", e.line);
+        let k = num(i); if (k < 0) k += o.length;
+        if (k < 0 || k >= o.length) throw new PyError('IndexError', (Array.isArray(o) ? 'list' : 'string') + ' index out of range', e.line);
+        return o[k];
+      }
+      case 'call': return this.call(e);
+      case 'mcall': return this.mcall(e);
+    }
+    throw new PyError('NotSupported', 'unsupported expression', e.line);
+  }
+  async argv(e){ const a = []; for (const x of e.a) a.push(await this.ev(x)); const kw = {}; for (const k in e.kw) kw[k] = await this.ev(e.kw[k]); return { a, kw }; }
+  async call(e){
+    const name = e.name, line = e.line;
+    if (name in this.g) throw new PyError('TypeError', "'" + typeName(this.g[name]) + "' object is not callable", line);
+    const { a, kw } = await this.argv(e);
+    const need = (lo, hi) => { if (a.length < lo || a.length > hi) throw new PyError('TypeError', name + '() takes ' + (lo === hi ? 'exactly ' + lo : 'at most ' + hi) + ' argument' + (hi === 1 ? '' : 's') + ' (' + a.length + ' given)', line); };
+    switch (name) {
+      case 'print': {
+        const sep = kw.sep === undefined || kw.sep === null ? ' ' : kw.sep, end = kw.end === undefined || kw.end === null ? '\n' : kw.end;
+        this.o.write(a.map(pyStr).join(sep) + end, 'out'); return null;
+      }
+      case 'input': {
+        need(0, 1); const prompt = a.length ? pyStr(a[0]) : '';
+        const r = await this.o.input(prompt); this.tock(); return r;
+      }
+      case 'int': {
+        need(0, 1); if (!a.length) return 0; const x = a[0];
+        if (typeof x === 'string') { const s = x.trim().replace(/_/g, ''); if (!/^[+-]?\d+$/.test(s)) throw new PyError('ValueError', "invalid literal for int() with base 10: " + pyRepr(x), line); return parseInt(s, 10); }
+        if (isF(x)) { if (!Number.isFinite(x.v)) throw new PyError('OverflowError', 'cannot convert float infinity to integer', line); return Math.trunc(x.v); }
+        if (isInt(x)) return num(x);
+        throw new PyError('TypeError', "int() argument must be a string or a real number, not '" + typeName(x) + "'", line);
+      }
+      case 'float': {
+        need(0, 1); if (!a.length) return new PyFloat(0); const x = a[0];
+        if (typeof x === 'string') { const s = x.trim(); if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) && !/^[+-]?(inf|infinity|nan)$/i.test(s)) throw new PyError('ValueError', 'could not convert string to float: ' + pyRepr(x), line); return new PyFloat(/inf/i.test(s) ? (s[0] === '-' ? -Infinity : Infinity) : /nan/i.test(s) ? NaN : parseFloat(s)); }
+        if (isNum(x)) return new PyFloat(num(x));
+        throw new PyError('TypeError', "float() argument must be a string or a real number, not '" + typeName(x) + "'", line);
+      }
+      case 'str': need(0, 1); return a.length ? pyStr(a[0]) : '';
+      case 'bool': need(0, 1); return a.length ? truthy(a[0]) : false;
+      case 'len': need(1, 1); if (typeof a[0] === 'string' || Array.isArray(a[0])) return a[0].length; throw new PyError('TypeError', "object of type '" + typeName(a[0]) + "' has no len()", line);
+      case 'abs': need(1, 1); if (!isNum(a[0])) throw new PyError('TypeError', "bad operand type for abs(): '" + typeName(a[0]) + "'", line); return isF(a[0]) ? new PyFloat(Math.abs(a[0].v)) : Math.abs(num(a[0]));
+      case 'round': {
+        need(1, 2); if (!isNum(a[0])) throw new PyError('TypeError', "type " + typeName(a[0]) + " doesn't define __round__ method", line);
+        const x = num(a[0]);
+        if (a.length === 1 || a[1] === null) return roundHalfEven(x);
+        const nd = num(a[1]), f = Math.pow(10, nd); let r;
+        if (nd < 0) r = roundHalfEven(x * f) / f;
+        else {
+          const tail = (Math.abs(x).toFixed(Math.min(100, nd + 40)).split('.')[1] || '').slice(nd);
+          r = /^50*$/.test(tail) ? roundHalfEven(x * f) / f : Number(x.toFixed(Math.min(nd, 100)));
+        }
+        return isF(a[0]) ? new PyFloat(r) : x;
+      }
+      case 'range': {
+        need(1, 3); a.forEach(v => { if (!isInt(v)) throw new PyError('TypeError', "'" + typeName(v) + "' object cannot be interpreted as an integer", line); });
+        let st = 0, en, sp = 1; const n = a.map(num);
+        if (n.length === 1) en = n[0]; else { st = n[0]; en = n[1]; if (n.length === 3) sp = n[2]; }
+        if (sp === 0) throw new PyError('ValueError', 'range() arg 3 must not be zero', line);
+        const r = []; if (Math.abs((en - st) / sp) > 1e6) throw new PyError('MemoryError', 'range is too large for this test', line);
+        for (let v = st; sp > 0 ? v < en : v > en; v += sp) r.push(v); return r;
+      }
+      case 'list': need(0, 1); return a.length ? this.iter(a[0], line) : [];
+      case 'sum': {
+        need(1, 2); let t = a.length === 2 ? a[1] : 0; for (const v of this.iter(a[0], line)) t = binop('+', t, v, line); return t;
+      }
+      case 'max': case 'min': {
+        const items = a.length === 1 ? this.iter(a[0], line) : a;
+        if (!items.length) throw new PyError('ValueError', name + '() arg is an empty sequence', line);
+        let best = items[0]; for (const v of items.slice(1)) if (order(name === 'max' ? '>' : '<', v, best, line)) best = v; return best;
+      }
+      case 'sorted': { need(1, 1); const r = this.iter(a[0], line); r.sort((x, y) => order('<', x, y, line) ? -1 : order('>', x, y, line) ? 1 : 0); return r; }
+    }
+    throw new PyError('NameError', "name '" + name + "' is not defined", line);
+  }
+  async mcall(e){
+    const o = await this.ev(e.o); const { a } = await this.argv(e); const line = e.line, n = e.name;
+    if (typeof o === 'string') {
+      switch (n) {
+        case 'upper': return o.toUpperCase(); case 'lower': return o.toLowerCase();
+        case 'strip': return a.length ? o.replace(new RegExp('^[' + a[0].replace(/[\]\\^-]/g, '\\$&') + ']+|[' + a[0].replace(/[\]\\^-]/g, '\\$&') + ']+$', 'g'), '') : o.trim();
+        case 'title': return o.toLowerCase().replace(/(^|[^A-Za-z])([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+        case 'capitalize': return o.charAt(0).toUpperCase() + o.slice(1).toLowerCase();
+        case 'replace': return o.split(a[0]).join(a[1]);
+        case 'split': return (a.length ? o.split(a[0]) : o.trim().split(/\s+/).filter(Boolean));
+        case 'startswith': return o.startsWith(a[0]); case 'endswith': return o.endsWith(a[0]);
+        case 'isdigit': return /^\d+$/.test(o);
+        case 'count': return a[0] === '' ? o.length + 1 : o.split(a[0]).length - 1;
+        case 'join': return this.iter(a[0], line).map(v => { if (typeof v !== 'string') throw new PyError('TypeError', 'sequence item 0: expected str instance, ' + typeName(v) + ' found', line); return v; }).join(o);
+        case 'format': { let k = 0; return o.replace(/\{\}|\{(\d+)\}|\{:([^}]*)\}/g, (m, idx, sp) => { const v = idx !== undefined ? a[+idx] : a[k++]; return formatValue(v, sp, line); }); }
+      }
+    }
+    if (Array.isArray(o)) {
+      if (n === 'append') { o.push(a[0]); return null; }
+      if (n === 'count') return o.filter(v => eq(v, a[0])).length;
+      if (n === 'remove') {
+        if (a.length !== 1) throw new PyError('TypeError', 'list.remove() takes exactly one argument (' + a.length + ' given)', line);
+        const k = o.findIndex(v => eq(v, a[0]));
+        if (k < 0) throw new PyError('ValueError', 'list.remove(x): x not in list', line);
+        o.splice(k, 1); return null;
+      }
+    }
+    throw new PyError('AttributeError', "'" + typeName(o) + "' object has no attribute '" + n + "'", line);
+  }
+}
+
+/* ---------- public API ---------- */
+async function runProgram(src, opts){
+  const it = new Interp(opts);
+  if (opts.onReady) opts.onReady(it);
+  try { const ast = parse(tokenize(src)); await it.execBlock(ast); return { ok: true }; }
+  catch (e) {
+    if (e instanceof PyError) return { ok: false, error: { type: e.ptype, msg: e.pmsg, line: e.line } };
+    if (e === BREAK || e === CONT) return { ok: false, error: { type: 'SyntaxError', msg: "'break' or 'continue' outside loop", line: null } };
+    return { ok: false, error: { type: 'InternalError', msg: String(e && e.message || e), line: null } };
+  }
+}
+async function runScripted(src, inputs, maxSteps){
+  const q = inputs.slice(); let out = '';
+  const res = await runProgram(src, { maxSteps: maxSteps || 200000,
+    write: (t, kind) => { if (kind === 'out') out += t; },
+    input: async () => { if (!q.length) throw new PyError('EOFError', 'EOF when reading a line', null); return q.shift(); } });
+  return { out, ok: res.ok, error: res.error || null };
+}
+const API = { runProgram, runScripted };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PyI = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ===================== Engine ===================== */
+const $ = function (s, r) { return (r || document).querySelector(s); };
+const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+const fmt = function (s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); };
+const fmtAr = function (s) { return fmt(String(s).replace(/(`[^`]+`)\s*\.\s*$/, '$1')); };
+const normTerm = function (s) { return String(s || '').toLowerCase().replace(/[()"'’“”.]/g, '').replace(/\s+/g, ''); };
+const fmtMark = function (n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10); };
+
+let student = { name: '', cls: '' };
+const ranTasks = {};
+
+/* ---------- render ---------- */
+function cardHead(title, arSub, marks) {
+  return '<div class="card-head"><div><h2>' + esc(title) + '</h2><span class="ar-sub">' + esc(arSub) + '</span></div>' +
+    '<span class="mark-pill">' + esc(marks) + '</span></div>';
+}
+
+function renderExam() {
+  let h = '';
+
+  /* Part 1 */
+  h += '<div class="card">' + cardHead('Part 1: Put (✓) True or (✗) False', 'الجزء الأول: ضع علامة صح أو خطأ', '5 Marks') + '<div class="card-body">';
+  EXAM.tf.forEach(function (q, i) {
+    h += '<div class="q"><div class="stem"><span class="num">' + (i + 1) + '.</span> ' + fmt(q.en) + '</div>' +
+      '<div class="ar">' + fmtAr(q.ar) + '</div>' +
+      '<div class="tf-grid">' +
+      '<label class="opt" id="tfL' + i + 'T"><input type="radio" name="tf' + i + '" value="T" onchange="pickTF(' + i + ')"><span>✓ True</span></label>' +
+      '<label class="opt" id="tfL' + i + 'F"><input type="radio" name="tf' + i + '" value="F" onchange="pickTF(' + i + ')"><span>✗ False</span></label>' +
+      '</div></div>';
+  });
+  h += '</div></div>';
+
+  /* Part 2 */
+  h += '<div class="card">' + cardHead('Part 2: Choose the correct answer', 'الجزء الثاني: اختر الإجابة الصحيحة', '5 Marks') + '<div class="card-body">';
+  EXAM.mcq.forEach(function (q, i) {
+    h += '<div class="q"><div class="stem"><span class="num">' + (i + 6) + '.</span> ' + fmt(q.en) + '</div>' +
+      '<div class="ar">' + fmtAr(q.ar) + '</div>' +
+      q.o.map(function (o, k) {
+        return '<label class="opt" id="mcqL' + i + '_' + k + '"><input type="radio" name="mcq' + i + '" value="' + k + '" onchange="pickMCQ(' + i + ')"><span>' + fmt(o) + '</span></label>';
+      }).join('') + '</div>';
+  });
+  h += '</div></div>';
+
+  /* Part 3 */
+  h += '<div class="card">' + cardHead('Part 3: Write the scientific term', 'الجزء الثالث: اكتب المصطلح العلمي', '4 Marks') + '<div class="card-body">';
+  EXAM.terms.forEach(function (q, i) {
+    h += '<div class="q"><div class="stem"><span class="num">' + (i + 11) + '.</span> ' + fmt(q.en) + '</div>' +
+      '<div class="ar">' + fmtAr(q.ar) + '</div>' +
+      '<input class="term-in" id="term' + i + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write the term / اكتب المصطلح" oninput="updateProgress()">' +
+      '<div class="term-note font-ar">اكتب المصطلح بالإنجليزي (أو بالعربي) — حروف كبيرة أو صغيرة مش مهمة.</div></div>';
+  });
+  h += '</div></div>';
+
+  /* Part 4 */
+  h += '<div class="card">' + cardHead('Part 4: Write and run Python code', 'الجزء الرابع: اكتب كود Python ونفّذه', '6 Marks') + '<div class="card-body">';
+  h += '<p class="note" style="margin:0 0 11px">Each task has its own editor and its own <b>Run</b> button. Your mark comes from actually running your code, not from how it looks.<br>' +
+    '<span class="font-ar" style="display:block;margin-top:3px">كل مهمة ليها محررها وزرار <b>Run</b> بتاعها. الدرجة بتتحسب من تشغيل الكود فعلاً، مش من شكله.</span></p>';
+  EXAM.tasks.forEach(function (t, i) { h += renderTask(t, i); });
+  h += '</div></div>';
+
+  $('#examBody').innerHTML = h;
+  EXAM.tasks.forEach(function (t, i) { setupTask(t, i); });
+  updateProgress();
+}
+
+function renderTask(t, i) {
+  const keys = ['(', ')', '"', "'", ':', '=', '+', '-', '*', '/', '%', '<', '>', '[', ']', ',', '.', '#', '    '];
+  const label = i === 3 ? 'LISTS' : 'STRINGS';
+  let h = '<div class="task">' +
+    '<div class="task-head"><div class="tnum">TASK ' + (i + 1) + ' • ' + label + '</div>' +
+    '<h3>' + esc(t.en) + '</h3><div class="ar font-ar">' + esc(t.ar) + '</div></div>' +
+    '<div class="task-body"><ul class="steps">';
+  t.steps.forEach(function (s, k) {
+    h += '<li><span class="b">' + (k + 1) + '</span><span>' + fmt(s.en) + '<span class="ar">' + fmtAr(s.ar) + '</span></span></li>';
+  });
+  h += '</ul><div class="sample"><b>EXPECTED OUTPUT</b>' + esc(t.sample) + '</div>' +
+    '<div class="editor-wrap"><textarea class="code" id="ed' + i + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor task ' + (i + 1) + '"></textarea>' +
+    '<div class="keys" id="keys' + i + '">' + keys.map(function (k) {
+      return '<button type="button" data-k="' + esc(k) + '">' + (k === '    ' ? 'tab' : esc(k)) + '</button>';
+    }).join('') + '</div></div>' +
+    '<div class="btns"><button type="button" class="btn-run" id="run' + i + '">▶ Run / تشغيل</button>' +
+    '<button type="button" class="btn-stop" id="stop' + i + '" disabled>Stop</button>' +
+    '<button type="button" class="btn-clr" id="clr' + i + '">Clear</button></div>' +
+    '<div class="console"><div class="cbar">OUTPUT • ناتج البرنامج</div><pre id="out' + i + '"></pre>' +
+    '<div class="inrow" id="row' + i + '" hidden><span>input ⏎</span><input id="inp' + i + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type input and press Enter"></div>' +
+    '</div></div></div>';
+  return h;
+}
+
+/* ---------- answer picking ---------- */
+function pickTF(i) {
+  ['T', 'F'].forEach(function (v) {
+    const el = $('#tfL' + i + v);
+    if (el) el.classList.toggle('sel', el.querySelector('input').checked);
+  });
+  updateProgress();
+}
+function pickMCQ(i) {
+  EXAM.mcq[i].o.forEach(function (_, k) {
+    const el = $('#mcqL' + i + '_' + k);
+    if (el) el.classList.toggle('sel', el.querySelector('input').checked);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  let done = 0;
+  for (let i = 0; i < EXAM.tf.length; i++) if (document.querySelector('input[name="tf' + i + '"]:checked')) done++;
+  for (let i = 0; i < EXAM.mcq.length; i++) if (document.querySelector('input[name="mcq' + i + '"]:checked')) done++;
+  for (let i = 0; i < EXAM.terms.length; i++) { const el = $('#term' + i); if (el && el.value.trim()) done++; }
+  for (let i = 0; i < EXAM.tasks.length; i++) if (ranTasks[i]) done++;
+  const pct = Math.round((done / TOTAL_STEPS) * 100);
+  const fill = $('#progressBarFill'), cnt = $('#progressCounter');
+  if (fill) fill.style.width = pct + '%';
+  if (cnt) cnt.textContent = done + ' / ' + TOTAL_STEPS;
+}
+
+/* ---------- code editor + live run ---------- */
+function insertAt(ed, txt) {
+  const s = ed.selectionStart, e = ed.selectionEnd;
+  ed.value = ed.value.slice(0, s) + txt + ed.value.slice(e);
+  ed.selectionStart = ed.selectionEnd = s + txt.length;
+}
+
+function setupTask(task, i) {
+  const ed = $('#ed' + i), out = $('#out' + i), row = $('#row' + i), inp = $('#inp' + i);
+  const runB = $('#run' + i), stopB = $('#stop' + i), clrB = $('#clr' + i);
+  ed.value = task.starter;
+  let pending = null, interp = null;
+
+  function write(text, cls) {
+    const sp = document.createElement('span');
+    if (cls) sp.className = cls;
+    sp.textContent = text;
+    out.appendChild(sp);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  ed.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') { e.preventDefault(); insertAt(ed, '    '); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const s = ed.selectionStart, before = ed.value.slice(0, s), line = before.slice(before.lastIndexOf('\n') + 1);
+      let ind = line.match(/^[ \t]*/)[0];
+      if (/:\s*$/.test(line.replace(/#.*$/, ''))) ind += '    ';
+      insertAt(ed, '\n' + ind);
+    }
+  });
+
+  async function runIt() {
+    out.textContent = '';
+    runB.disabled = true; stopB.disabled = false; interp = null;
+    const res = await PyI.runProgram(ed.value, {
+      write: function (t) { write(t); },
+      input: function (prompt) {
+        return new Promise(function (resolve, reject) {
+          write(prompt);
+          row.hidden = false; inp.value = ''; inp.focus();
+          pending = { resolve: resolve, reject: reject };
+        });
+      },
+      onReady: function (it) { interp = it; }
+    });
+    row.hidden = true; pending = null;
+    if (interp && interp.aborted) write('\n--- stopped ---\n', 'csys');
+    else if (!res.ok) write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr');
+    else {
+      write('\n--- finished ---\n', 'csys');
+      ranTasks[i] = true;
+      updateProgress();
+    }
+    runB.disabled = false; stopB.disabled = true;
+  }
+
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && pending) {
+      e.preventDefault();
+      const v = inp.value;
+      write(v + '\n', 'cin');
+      row.hidden = true;
+      const p = pending; pending = null;
+      p.resolve(v);
+    }
+  });
+
+  runB.onclick = runIt;
+  stopB.onclick = function () {
+    if (interp) interp.aborted = true;
+    if (pending) { const p = pending; pending = null; row.hidden = true; p.reject(new Error('stopped')); }
+  };
+  clrB.onclick = function () { out.textContent = ''; };
+  document.querySelectorAll('#keys' + i + ' button').forEach(function (b) {
+    b.addEventListener('click', function () { insertAt(ed, b.dataset.k); ed.focus(); });
+  });
+}
+
+/* ---------- grading ---------- */
+async function gradeTask(task, code) {
+  const out = [];
+  for (let k = 0; k < task.checks.length; k++) {
+    const c = task.checks[k];
+    const R = {
+      code: code, err: null,
+      run: async function (inputs) { const r = await PyI.runScripted(code, inputs || []); R.err = r.error; return r; }
+    };
+    let ok = false;
+    try { ok = !!(await c.test(R)); } catch (e) { ok = false; }
+    out.push({
+      en: c.en, ar: c.ar, ok: ok,
+      hint: (!ok && R.err) ? (R.err.type + ': ' + R.err.msg + (R.err.line ? ' (line ' + R.err.line + ')' : '')) : ''
+    });
+  }
+  return out;
+}
+
+function countMissing() {
+  let n = 0;
+  for (let i = 0; i < EXAM.tf.length; i++) if (!document.querySelector('input[name="tf' + i + '"]:checked')) n++;
+  for (let i = 0; i < EXAM.mcq.length; i++) if (!document.querySelector('input[name="mcq' + i + '"]:checked')) n++;
+  for (let i = 0; i < EXAM.terms.length; i++) { const el = $('#term' + i); if (!el || !el.value.trim()) n++; }
+  return n;
+}
+
+async function finish() {
+  const btn = $('#finishBtn');
+  const missing = countMissing();
+  if (missing > 0) {
+    const go = confirm('You left ' + missing + ' question(s) without an answer. Finish anyway?\nفيه ' + missing + ' سؤال من غير إجابة. تنهي الامتحان؟');
+    if (!go) return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Checking your code… / بنصحح الكود…';
+
+  const tfRes = EXAM.tf.map(function (q, i) {
+    const c = document.querySelector('input[name="tf' + i + '"]:checked');
+    const v = c ? c.value : null;
+    return { ok: v === (q.a ? 'T' : 'F'), given: v };
+  });
+  const mcqRes = EXAM.mcq.map(function (q, i) {
+    const c = document.querySelector('input[name="mcq' + i + '"]:checked');
+    const v = c ? Number(c.value) : -1;
+    return { ok: v === q.a, given: v };
+  });
+  const termRes = EXAM.terms.map(function (q, i) {
+    const el = $('#term' + i);
+    const given = el ? el.value.trim() : '';
+    const ok = normTerm(given).length > 0 && q.accept.some(function (a) { return normTerm(a) === normTerm(given); });
+    return { ok: ok, given: given };
+  });
+
+  const codes = EXAM.tasks.map(function (_, i) { return $('#ed' + i).value; });
+  const taskRes = [];
+  for (let i = 0; i < EXAM.tasks.length; i++) taskRes.push(await gradeTask(EXAM.tasks[i], codes[i]));
+
+  const p1 = tfRes.filter(function (r) { return r.ok; }).length * MARKS.tf;
+  const p2 = mcqRes.filter(function (r) { return r.ok; }).length * MARKS.mcq;
+  const p3 = termRes.filter(function (r) { return r.ok; }).length * MARKS.term;
+  let p4 = 0;
+  const taskMarks = taskRes.map(function (res) {
+    const per = MARKS.task / res.length;
+    const m = res.filter(function (x) { return x.ok; }).length * per;
+    p4 += m;
+    return m;
+  });
+  const total = p1 + p2 + p3 + p4;
+
+  showResult({
+    tfRes: tfRes, mcqRes: mcqRes, termRes: termRes, taskRes: taskRes, taskMarks: taskMarks,
+    p1: p1, p2: p2, p3: p3, p4: p4, total: total, codes: codes
+  });
+}
+
+/* ---------- result screen ---------- */
+function showResult(R) {
+  const pct = Math.round((R.total / TOTAL_MARKS) * 100);
+  let msg;
+  if (pct >= 90) msg = ['Excellent work!', 'ممتاز، شغل رائع!'];
+  else if (pct >= 75) msg = ['Very good!', 'جيد جدًا، أحسنت!'];
+  else if (pct >= 60) msg = ['Good job!', 'جيد، كمّل كده.'];
+  else if (pct >= 50) msg = ['Not bad. Review the lesson and run the code again.', 'مقبول. راجع الدرس وجرّب الكود تاني.'];
+  else msg = ['Please review the lesson with your teacher.', 'راجع الدرس مع مدرسك.'];
+  const scoreText = fmtMark(R.total) + ' / ' + TOTAL_MARKS + ' (' + pct + '%)';
+
+  let h = '<div class="card"><div class="res-hero">' +
+    '<div class="res-top"><div class="big-score">' + fmtMark(R.total) + '<small> / ' + TOTAL_MARKS + '</small></div>' +
+    '<div><span class="pct-badge">' + pct + '%</span>' +
+    '<div class="res-msg">' + esc(msg[0]) + '</div>' +
+    '<div class="res-msg-ar font-ar">' + esc(msg[1]) + '</div></div></div>' +
+    '<div class="res-who">Student: <b>' + esc(student.name) + '</b> &nbsp;•&nbsp; Class: <b>' + esc(student.cls) + '</b></div>' +
+    '</div><div class="res-body">' +
+    '<div class="breakdown">' +
+    '<div class="bd"><div class="l">Part 1 • True / False</div><div class="v">' + fmtMark(R.p1) + ' / 5</div></div>' +
+    '<div class="bd"><div class="l">Part 2 • Multiple Choice</div><div class="v">' + fmtMark(R.p2) + ' / 5</div></div>' +
+    '<div class="bd"><div class="l">Part 3 • Scientific Term</div><div class="v">' + fmtMark(R.p3) + ' / 4</div></div>' +
+    '<div class="bd"><div class="l">Part 4 • Python Coding</div><div class="v">' + fmtMark(R.p4) + ' / 6</div></div>' +
+    '</div><div id="formStatus"></div>';
+
+  h += '<div class="rev-h">Part 1 &amp; 2 review • مراجعة الإجابات</div><ul class="rev">';
+  EXAM.tf.forEach(function (q, i) {
+    const r = R.tfRes[i];
+    h += '<li><span class="m ' + (r.ok ? 'y' : 'n') + '">' + (r.ok ? '✓' : '✗') + '</span><span>' + (i + 1) + '. ' + fmt(q.en) +
+      (!r.ok ? '<span class="why">الصح: ' + (q.a ? 'True (صح)' : 'False (خطأ)') + ' — ' + fmt(q.why) + '</span>' : '') + '</span></li>';
+  });
+  EXAM.mcq.forEach(function (q, i) {
+    const r = R.mcqRes[i];
+    h += '<li><span class="m ' + (r.ok ? 'y' : 'n') + '">' + (r.ok ? '✓' : '✗') + '</span><span>' + (i + 6) + '. ' + fmt(q.en) +
+      (!r.ok ? '<span class="why">الصح: ' + fmt(q.o[q.a]) + ' — ' + fmt(q.why) + '</span>' : '') + '</span></li>';
+  });
+  h += '</ul>';
+
+  h += '<div class="rev-h">Part 3 review • المصطلحات</div><ul class="rev">';
+  EXAM.terms.forEach(function (q, i) {
+    const r = R.termRes[i];
+    h += '<li><span class="m ' + (r.ok ? 'y' : 'n') + '">' + (r.ok ? '✓' : '✗') + '</span><span>' + (i + 11) + '. ' + fmt(q.en) +
+      (!r.ok ? '<span class="why">إجابتك: ' + (r.given ? esc(r.given) : '(فاضية)') + ' — الصح: ' + esc(q.show) + '</span>' : '') + '</span></li>';
+  });
+  h += '</ul>';
+
+  h += '<div class="rev-h">Part 4 review • تشغيل الكود</div>';
+  R.taskRes.forEach(function (res, i) {
+    h += '<div class="rev-h" style="border-left-color:#0d9488;font-size:12.5px;margin:12px 0 4px">Task ' + (i + 1) + ': ' +
+      fmtMark(R.taskMarks[i]) + ' / ' + fmtMark(MARKS.task) + ' — ' + esc(EXAM.tasks[i].en) + '</div><ul class="rev">' +
+      res.map(function (x) {
+        return '<li><span class="m ' + (x.ok ? 'y' : 'n') + '">' + (x.ok ? '✓' : '✗') + '</span><span>' + fmt(x.en) +
+          '<span class="why">' + fmtAr(x.ar) + '</span>' + (x.hint ? '<span class="hint">' + esc(x.hint) + '</span>' : '') + '</span></li>';
+      }).join('') + '</ul>';
+  });
+
+  h += '<p class="note">Your code is marked by running it with the Python window inside this page.<br>' +
+    '<span class="font-ar" style="display:block;margin-top:3px">درجة الكود محسوبة بتشغيل كودك فعلاً على نافذة Python اللي في الصفحة.</span></p>' +
+    '</div></div>';
+
+  $('#step3').innerHTML = h;
+  $('#step2').classList.add('hidden');
+  $('#step3').classList.remove('hidden');
+  $('#progressBarFill').style.width = '100%';
+  $('#progressCounter').textContent = TOTAL_STEPS + ' / ' + TOTAL_STEPS;
+  window.scrollTo(0, 0);
+  sendToForm(scoreText);
+}
+
+async function sendToForm(scoreText) {
+  const st = $('#formStatus');
+  if (!st) return;
+  if (!GOOGLE_FORM_CONFIG.enabled || !GOOGLE_FORM_CONFIG.actionUrl) {
+    st.innerHTML = '<div class="status wait">Test mode: the result was not sent (Google Form is not connected).<br><span class="font-ar" style="display:block;margin-top:3px">وضع تجريبي: النتيجة لم تُرسل لأن الفورم غير متصل.</span></div>';
+    return;
+  }
+  const E = GOOGLE_FORM_CONFIG.entries;
+  const body = new URLSearchParams();
+  body.append(E.studentName, student.name);
+  body.append(E.studentClass, student.cls);
+  body.append(E.score, scoreText);
+
+  async function attempt() {
+    st.innerHTML = '<div class="status wait">Sending your result to your teacher…<br><span class="font-ar" style="display:block;margin-top:3px">بيتم إرسال نتيجتك للمدرس…</span></div>';
+    try {
+      await fetch(GOOGLE_FORM_CONFIG.actionUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+      st.innerHTML = '<div class="status ok">Your result was sent to your teacher ✓<br><span class="font-ar" style="display:block;margin-top:3px">تم إرسال نتيجتك للمدرس ✓</span></div>';
+    } catch (e) {
+      st.innerHTML = '<div class="status bad">Could not send. Check your internet and try again. / تعذر الإرسال. تأكد من الإنترنت وحاول تاني.' +
+        '<br><button type="button" id="retrySend">Try again / حاول تاني</button></div>';
+      const b = $('#retrySend');
+      if (b) b.onclick = attempt;
+    }
+  }
+  attempt();
+}
+
+/* ---------- student gate ---------- */
+function startExam() {
+  const nameVal = $('#studentName').value.trim();
+  const classVal = $('#studentClass').value.trim();
+  const err = $('#step1Error');
+  if (!nameVal || !classVal) {
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  student = { name: nameVal, cls: classVal };
+  $('#activeStudentName').textContent = nameVal;
+  $('#activeStudentClass').textContent = classVal;
+  $('#step1').classList.add('hidden');
+  $('#step2').classList.remove('hidden');
+  renderExam();
+  window.scrollTo(0, 0);
+}
+
+function backToStep1() {
+  $('#step2').classList.add('hidden');
+  $('#step1').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+$('#startBtn').onclick = startExam;
+$('#editInfo').onclick = backToStep1;
+$('#finishBtn').onclick = finish;
+</script>
+</body>
+</html>
