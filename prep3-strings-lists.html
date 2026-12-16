@@ -152,13 +152,13 @@
   .editor-wrap{border:1px solid #1e293b;border-radius:14px;overflow:hidden;margin-top:10px}
   textarea.code{
     width:100%;display:block;min-height:170px;resize:vertical;background:var(--code-bg);color:var(--code-fg);
-    border:0;padding:11px;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:15px;line-height:1.55;
+    border:0;padding:11px;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:16px;line-height:1.6;
     direction:ltr;text-align:left;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere
   }
   textarea.code:focus{outline:2px solid #1d4ed8;outline-offset:-2px}
   .keys{display:flex;flex-wrap:wrap;gap:5px;background:#141d33;padding:7px;border-top:1px solid #1e293b}
   .keys button{
-    font-family:ui-monospace,Consolas,monospace;font-size:15px;min-width:34px;height:33px;border:0;border-radius:8px;
+    font-family:ui-monospace,Consolas,monospace;font-size:15px;min-width:38px;height:40px;border:0;border-radius:8px;
     background:#2b3a5e;color:#fff;cursor:pointer;padding:0 7px;line-height:1
   }
   .keys button:active{background:#059669}
@@ -185,6 +185,24 @@
     padding:8px 9px;font-size:16px;font-family:ui-monospace,Consolas,monospace
   }
   .inrow span{color:#94a3b8;font-size:11px;font-weight:800;flex:0 0 auto}
+
+  .keys .kl{flex:0 0 100%;color:#94a3b8;font-size:10.5px;font-weight:800;font-family:system-ui,sans-serif;direction:rtl;text-align:right}
+  .keys.w button{background:#164e63;font-size:13px;padding:0 9px}
+  .keys.w button:active{background:#059669}
+  .btn-chk{background:#0d9488;color:#fff;flex:1 1 110px}
+  .btn-chk[disabled]{background:#94a3b8}
+  .btn-rst{background:#fef3c7;color:#78350f;flex:0 0 auto}
+  details.cheat{margin-top:10px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:8px 11px}
+  details.cheat summary{cursor:pointer;font-weight:800;font-size:13px;color:#0c4a6e}
+  details.cheat table{width:100%;border-collapse:collapse;margin-top:7px;font-size:12.5px}
+  details.cheat td{padding:5px 4px;border-top:1px solid #e0f2fe;vertical-align:top}
+  details.cheat td:first-child{white-space:nowrap;padding-right:8px}
+  details.cheat td:last-child{direction:rtl;text-align:right;color:#334155;font-weight:600}
+  .chkout{margin-top:9px}
+  .ck{font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:10px;margin-top:5px;line-height:1.5}
+  .ck.y{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+  .ck.n{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+  .ck .tip{display:block;font-weight:600;color:#9f1239;direction:ltr;text-align:left;font-size:11.5px}
 
   /* ---------- finish + result ---------- */
   .btn-finish{
@@ -442,7 +460,7 @@ const EXAM = {
         { en: 'Print the number of letters using `len()`, then the first letter, then the last letter. Put each value on its own line.', ar: 'اطبع عدد الحروف باستخدام `len()`، ثم أول حرف، ثم آخر حرف. كل قيمة في سطر لوحدها.' }
       ],
       sample: 'Enter a word: Python\n6\nP\nn',
-      starter: '# Task 1: print the length, then the first letter, then the last letter\nword = input("Enter a word: ")\n',
+      starter: '# Task 1: print the length, then the first letter, then the last letter\nword = input("Enter a word: ")\n\n# 1) print the length\n\n# 2) print the first letter\n\n# 3) print the last letter\n',
       checks: [
         { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['Python'])).ok },
         { en: 'For the word `Python` it prints `6`, then `P`, then `n`.', ar: 'للكلمة `Python` بيطبع `6` ثم `P` ثم `n`.', test: async R => { const r = await R.run(['Python']); return r.ok && hasSeq(normLines(r.out), ['6', 'P', 'n']); } },
@@ -457,7 +475,7 @@ const EXAM = {
         { en: 'Print the last letter using `word[-1]`, then the letter before it using `word[-2]`.', ar: 'اطبع آخر حرف باستخدام `word[-1]`، ثم الحرف اللي قبله باستخدام `word[-2]`.' }
       ],
       sample: 'Enter a word: Sara\na\nr',
-      starter: '# Task 2: print the last letter, then the letter before it\nword = input("Enter a word: ")\n',
+      starter: '# Task 2: print the last letter, then the letter before it\nword = input("Enter a word: ")\n\n# 1) print the last letter\n\n# 2) print the letter before it\n',
       checks: [
         { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['Sara'])).ok },
         { en: 'For the word `Sara` it prints `a`, then `r`.', ar: 'للكلمة `Sara` بيطبع `a` ثم `r`.', test: async R => { const r = await R.run(['Sara']); return r.ok && hasSeq(normLines(r.out), ['a', 'r']); } },
@@ -473,7 +491,7 @@ const EXAM = {
         { en: 'Print `True` if the letter `a` is inside the word, otherwise print `False`. Use the `in` operator.', ar: 'اطبع `True` لو حرف `a` موجود في الكلمة، وغير كده اطبع `False`. استخدم المعامل `in`.' }
       ],
       sample: 'Enter a word: cat\nCAT\nTrue',
-      starter: '# Task 3: print the word in capitals, then True or False for the letter a\nword = input("Enter a word: ")\n',
+      starter: '# Task 3: print the word in capitals, then True or False for the letter a\nword = input("Enter a word: ")\n\n# 1) print the word in capital letters\n\n# 2) print True or False: is "a" inside the word?\n',
       checks: [
         { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run(['cat'])).ok },
         { en: 'For the word `cat` it prints `CAT`, then `True`.', ar: 'للكلمة `cat` بيطبع `CAT` ثم `True`.', test: async R => { const r = await R.run(['cat']); return r.ok && hasSeq(normLines(r.out), ['CAT', 'True']); } },
@@ -489,7 +507,7 @@ const EXAM = {
         { en: 'Print every city on its own line using a `for` loop.', ar: 'اطبع كل مدينة في سطر لوحدها باستخدام حلقة `for`.' }
       ],
       sample: 'Cairo\nAlex\nGiza\nAswan',
-      starter: '# Task 4: add Aswan to the list, then print every city\ncities = ["Cairo", "Alex", "Giza"]\n',
+      starter: '# Task 4: add Aswan to the list, then print every city\ncities = ["Cairo", "Alex", "Giza"]\n\n# 1) add "Aswan" to the end of the list\n\n# 2) print every city using a for loop\n',
       checks: [
         { en: 'The program runs without errors.', ar: 'البرنامج بيشتغل من غير أخطاء.', test: async R => (await R.run([])).ok },
         { en: 'It prints `Cairo`, `Alex`, `Giza`, `Aswan` — each on its own line, in this order.', ar: 'بيطبع `Cairo` ثم `Alex` ثم `Giza` ثم `Aswan`، كل واحدة في سطر.', test: async R => { const r = await R.run([]); return r.ok && hasSeq(normLines(r.out), ['Cairo', 'Alex', 'Giza', 'Aswan']); } },
@@ -499,6 +517,39 @@ const EXAM = {
   ]
 };
 
+/* ===== Coding helpers (teacher switches): set any to false to make the exam harder ===== */
+const HELP = {
+  palette: true,   // tap-to-insert buttons for symbols and Python words (includes distractors)
+  autoPair: true,  // typing ( [ " ' also adds the closing mark
+  cheat: true,     // collapsible syntax reminder (generic examples, not the answers)
+  check: true,     // "Check my code" button gives instant feedback before finishing
+  fill: true,      // starter code is PARTLY written: some lines given, blanks (____) for the student to complete; false = only comments
+  steps: true      // starter code includes "# 1) ... # 2) ..." comment lines
+};
+/* Partly written code per task: ____ marks what the student must write */
+const FILL = [
+  'word = input("Enter a word: ")\nprint(len(word))\nprint(word[____])\nprint(____)\n',
+  'word = input("Enter a word: ")\nprint(word[-1])\nprint(____)\n',
+  'word = input("Enter a word: ")\nprint(word.____())\nprint("a" ____ word)\n',
+  'cities = ["Cairo", "Alex", "Giza"]\ncities.____("Aswan")\nfor city ____ cities:\n    print(____)\n'
+];
+function nextBlank(ed) {
+  const i = ed.value.indexOf('____', ed.selectionEnd) >= 0 ? ed.value.indexOf('____', ed.selectionEnd) : ed.value.indexOf('____');
+  if (i < 0) return false;
+  ed.focus(); ed.setSelectionRange(i, i + 4); return true;
+}
+function errTip(e) {
+  if (!e) return '';
+  const t = e.type, m = String(e.msg || '');
+  if (/unterminated string/.test(m)) return 'علامة تنصيص " مفتوحة ومش مقفولة.';
+  if (t === 'SyntaxError') return 'غلطة في كتابة السطر: راجع الأقواس ( ) وعلامات التنصيص " " والنقطتين :';
+  if (t === 'IndentationError') return 'المسافة في بداية السطر غلط: بعد النقطتين : السطر اللي بعده يتأخر 4 مسافات (زر tab).';
+  if (t === 'NameError') return 'الاسم ده مش معرّف: راجع إملاء اسم المتغير (الحروف الكبيرة والصغيرة مهمة) وإنك كتبته قبل استخدامه.';
+  if (t === 'IndexError') return 'رقم المكان خارج الحدود: العد بيبدأ من 0 وآخر مكان هو -1.';
+  if (t === 'TypeError') return 'نوع البيانات مش مناسب للعملية، أو الأمر مكتوب غلط (راجع الأقواس والاسم).';
+  if (t === 'TimeoutError') return 'البرنامج مش بيخلص: ممكن حلقة بلا نهاية.';
+  return '';
+}
 const MARKS = { tf: 1, mcq: 1, term: 1, task: 1.5 };
 const TOTAL_MARKS = 20;
 const TOTAL_STEPS = 18;
@@ -1179,9 +1230,27 @@ function renderExam() {
   updateProgress();
 }
 
+const SYM = [['(|)','( )'],['[|]','[ ]'],['"|"','" "'],["'|'","' '"],[')',')'],[']',']'],[':',':'],['=','='],['.','.'],[',',','],['+','+'],['-','-'],['*','*'],['/','/'],['%','%'],['<','<'],['>','>'],['#','#'],['    ','tab']];
+const WORDS = ['print(|)','input(|)','len(|)','str(|)','int(|)','.upper()','.lower()','.append(|)','[0]','[-1]','[-2]','for x in |:','if |:','else:','in','True','False'];
+const CHEAT = [
+  ['input("msg")', 'يقرأ نصًا من المستخدم'],
+  ['print(x)', 'يطبع القيمة في سطر'],
+  ['len(x)', 'عدد الحروف أو عدد عناصر القائمة'],
+  ['x[0]  x[1]', 'أول حرف/عنصر، ثم التاني (العد يبدأ من 0)'],
+  ['x[-1]  x[-2]', 'آخر واحد، ثم اللي قبله'],
+  ['x.upper()', 'نفس النص بحروف كبيرة'],
+  ['"a" in x', 'True لو موجود، وإلا False'],
+  ['lst.append(v)', 'يضيف v في آخر القائمة'],
+  ['for item in lst:', 'يكرر لكل عنصر (السطر اللي بعده يتأخر 4 مسافات)']
+];
 function renderTask(t, i) {
-  const keys = ['(', ')', '"', "'", ':', '=', '+', '-', '*', '/', '%', '<', '>', '[', ']', ',', '.', '#', '    '];
   const label = i === 3 ? 'LISTS' : 'STRINGS';
+  const kb = function (arr, cls, lbl) {
+    return '<div class="keys ' + cls + '"' + (cls === 's' ? ' id="keys' + i + '"' : '') + '><div class="kl">' + lbl + '</div>' + arr.map(function (k) {
+      const v = Array.isArray(k) ? k[0] : k, shown = Array.isArray(k) ? k[1] : k.replace('|', '');
+      return '<button type="button" data-k="' + esc(v) + '">' + (v === '    ' ? 'tab' : esc(shown)) + '</button>';
+    }).join('') + '</div>';
+  };
   let h = '<div class="task">' +
     '<div class="task-head"><div class="tnum">TASK ' + (i + 1) + ' • ' + label + '</div>' +
     '<h3>' + esc(t.en) + '</h3><div class="ar font-ar">' + esc(t.ar) + '</div></div>' +
@@ -1189,14 +1258,21 @@ function renderTask(t, i) {
   t.steps.forEach(function (s, k) {
     h += '<li><span class="b">' + (k + 1) + '</span><span>' + fmt(s.en) + '<span class="ar">' + fmtAr(s.ar) + '</span></span></li>';
   });
-  h += '</ul><div class="sample"><b>EXPECTED OUTPUT</b>' + esc(t.sample) + '</div>' +
-    '<div class="editor-wrap"><textarea class="code" id="ed' + i + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor task ' + (i + 1) + '"></textarea>' +
-    '<div class="keys" id="keys' + i + '">' + keys.map(function (k) {
-      return '<button type="button" data-k="' + esc(k) + '">' + (k === '    ' ? 'tab' : esc(k)) + '</button>';
-    }).join('') + '</div></div>' +
+  h += '</ul><div class="sample"><b>EXPECTED OUTPUT</b>' + esc(t.sample) + '</div>';
+  if (HELP.cheat) {
+    h += '<details class="cheat"><summary>📘 Syntax reminder • تذكير بالصيغ</summary><table>' +
+      CHEAT.map(function (r) { return '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
+      '</table></details>';
+  }
+  h += '<div class="editor-wrap"><textarea class="code" id="ed' + i + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor task ' + (i + 1) + '"></textarea>' +
+    (HELP.palette ? kb(WORDS, 'w', 'كلمات بايثون (اضغط للإدراج، وبعضها مش مطلوب في المهمة)') : '') +
+    kb(SYM, 's', 'رموز') + '</div>' +
     '<div class="btns"><button type="button" class="btn-run" id="run' + i + '">▶ Run / تشغيل</button>' +
+    (HELP.check ? '<button type="button" class="btn-chk" id="chk' + i + '">✔ Check / افحص</button>' : '') +
     '<button type="button" class="btn-stop" id="stop' + i + '" disabled>Stop</button>' +
+    (HELP.fill ? '<button type="button" class="btn-chk" id="nb' + i + '" style="background:#7c3aed">⏭ الفراغ التالي ____</button>' : '') + '<button type="button" class="btn-rst" id="rst' + i + '">↺ Reset</button>' +
     '<button type="button" class="btn-clr" id="clr' + i + '">Clear</button></div>' +
+    '<div class="chkout" id="chkout' + i + '"></div>' +
     '<div class="console"><div class="cbar">OUTPUT • ناتج البرنامج</div><pre id="out' + i + '"></pre>' +
     '<div class="inrow" id="row' + i + '" hidden><span>input ⏎</span><input id="inp' + i + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type input and press Enter"></div>' +
     '</div></div></div>';
@@ -1233,15 +1309,18 @@ function updateProgress() {
 
 /* ---------- code editor + live run ---------- */
 function insertAt(ed, txt) {
-  const s = ed.selectionStart, e = ed.selectionEnd;
-  ed.value = ed.value.slice(0, s) + txt + ed.value.slice(e);
-  ed.selectionStart = ed.selectionEnd = s + txt.length;
+  const s = ed.selectionStart, e = ed.selectionEnd, c = txt.indexOf('|'), t = txt.replace('|', '');
+  if (txt.length === 1 && s === e && ')]"\''.indexOf(txt) >= 0 && ed.value[s] === txt) { ed.selectionStart = ed.selectionEnd = s + 1; return; }
+  ed.value = ed.value.slice(0, s) + t + ed.value.slice(e);
+  ed.selectionStart = ed.selectionEnd = s + (c >= 0 ? c : t.length);
 }
 
 function setupTask(task, i) {
   const ed = $('#ed' + i), out = $('#out' + i), row = $('#row' + i), inp = $('#inp' + i);
   const runB = $('#run' + i), stopB = $('#stop' + i), clrB = $('#clr' + i);
   ed.value = task.starter;
+  const startText = (HELP.fill && FILL[i]) ? task.starter.split('\n')[0] + '\n' + FILL[i] : HELP.steps ? task.starter : task.starter.split('\n\n# ')[0] + '\n';
+  ed.value = startText;
   let pending = null, interp = null;
 
   function write(text, cls) {
@@ -1252,6 +1331,15 @@ function setupTask(task, i) {
     out.scrollTop = out.scrollHeight;
   }
 
+  ed.addEventListener('beforeinput', function (e) {
+    if (!HELP.autoPair || e.inputType !== 'insertText' || !e.data || e.data.length !== 1 || ed.selectionStart !== ed.selectionEnd) return;
+    const c = e.data, s = ed.selectionStart, v = ed.value, pr = { '(': ')', '[': ']', '"': '"', "'": "'" };
+    if (v[s] === c && ')]"\''.indexOf(c) >= 0) { e.preventDefault(); insertAt(ed, c); return; }
+    if (pr[c]) {
+      if ((c === '"' || c === "'") && /\w/.test(v[s - 1] || '')) return;
+      e.preventDefault(); insertAt(ed, c + '|' + pr[c]);
+    }
+  });
   ed.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') { e.preventDefault(); insertAt(ed, '    '); }
     else if (e.key === 'Enter') {
@@ -1279,7 +1367,7 @@ function setupTask(task, i) {
     });
     row.hidden = true; pending = null;
     if (interp && interp.aborted) write('\n--- stopped ---\n', 'csys');
-    else if (!res.ok) write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr');
+    else if (!res.ok) { write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr'); const tp = /____/.test(ed.value) ? 'لسه فيه فراغات ____ محتاجة تكملها: اضغط ⏭ الفراغ التالي واكتب مكانه.' : errTip(res.error); if (tp) write('💡 ' + tp + '\n', 'csys'); }
     else {
       write('\n--- finished ---\n', 'csys');
       ranTasks[i] = true;
@@ -1305,6 +1393,18 @@ function setupTask(task, i) {
     if (pending) { const p = pending; pending = null; row.hidden = true; p.reject(new Error('stopped')); }
   };
   clrB.onclick = function () { out.textContent = ''; };
+  $('#rst' + i).onclick = function () { if (confirm('Reset the code to the starter? / مسح كودك والرجوع للبداية؟')) { ed.value = startText; out.textContent = ''; $('#chkout' + i).innerHTML = ''; } };
+  const nbB = $('#nb' + i); if (nbB) nbB.onclick = function () { nextBlank(ed); };
+  const chkB = $('#chk' + i);
+  if (chkB) chkB.onclick = async function () {
+    const box = $('#chkout' + i);
+    chkB.disabled = true; box.innerHTML = '<div class="ck">…</div>';
+    const r = await gradeTask(task, ed.value);
+    box.innerHTML = r.map(function (x) {
+      return '<div class="ck ' + (x.ok ? 'y' : 'n') + '">' + (x.ok ? '✓ ' : '✗ ') + fmt(x.en) + '<span class="font-ar" style="display:block">' + fmtAr(x.ar) + '</span>' + (x.hint ? '<span class="tip">' + esc(x.hint) + '</span>' : '') + '</div>';
+    }).join('');
+    chkB.disabled = false;
+  };
   document.querySelectorAll('#keys' + i + ' button').forEach(function (b) {
     b.addEventListener('click', function () { insertAt(ed, b.dataset.k); ed.focus(); });
   });
@@ -1323,7 +1423,7 @@ async function gradeTask(task, code) {
     try { ok = !!(await c.test(R)); } catch (e) { ok = false; }
     out.push({
       en: c.en, ar: c.ar, ok: ok,
-      hint: (!ok && R.err) ? (R.err.type + ': ' + R.err.msg + (R.err.line ? ' (line ' + R.err.line + ')' : '')) : ''
+      hint: (!ok && R.err) ? (R.err.type + ': ' + R.err.msg + (R.err.line ? ' (line ' + R.err.line + ')' : '') + (errTip(R.err) ? ' — ' + errTip(R.err) : '')) : ''
     });
   }
   return out;
