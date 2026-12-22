@@ -109,6 +109,18 @@ button,input,textarea{font-family:inherit}
 .btn-run{flex:1;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(180deg,#059669,#047857);cursor:pointer;box-shadow:0 8px 20px -8px rgba(5,150,105,.6)}
 .btn-run:disabled{opacity:.6}
 .task-score{font-size:14px;font-weight:900;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:6px 12px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:9px 14px;font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:800;color:#0f172a;cursor:pointer;transition:all .15s}
+.chip.sel{border-color:#059669;background:#ecfdf5;color:#047857;box-shadow:0 0 0 3px rgba(5,150,105,.18)}
+.chip.used{opacity:.55;border-color:#a7f3d0;background:#f0fdf4}
+.slot{display:inline-block;min-width:62px;border:2px dashed #94a3b8;border-radius:9px;background:#1e293b;color:#fde68a;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:800;padding:1px 8px;cursor:pointer;vertical-align:middle}
+.slot.filled{border-style:solid;border-color:#34d399;background:#064e3b;color:#a7f3d0}
+.slot.ready{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.2)}
+.cl{white-space:pre-wrap;line-height:1.9}
+.cl .fn{color:#93c5fd}
+.cl .kw{color:#f0abfc}
+.task-lead{font-size:12.5px;font-weight:700;color:#334155;margin:0 0 11px;text-align:start}
+.task-lead .en{display:block;font-size:11.5px;color:#64748b;margin-top:3px}
 .console{background:#0b1320;border-radius:14px;margin-top:10px;overflow:hidden}
 .console .cbar{background:#141d33;color:#94a3b8;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:6px 11px}
 .console pre{margin:0;padding:11px;color:#86efac;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;min-height:26px;direction:ltr;text-align:left;white-space:pre-wrap}
@@ -337,7 +349,7 @@ class PyError extends Error {
 const BREAK = { brk: 1 }, CONT = { cont: 1 };
 const KW = new Set(['if','elif','else','for','while','in','not','and','or','is','True','False','None','pass','break','continue',
   'def','class','import','from','return','try','except','finally','with','lambda','del','global','nonlocal','raise','assert','yield','as']);
-const UNSUP = new Set(['def','class','import','from','return','try','except','finally','with','lambda','del','global','nonlocal','raise','assert','yield','as']);
+const UNSUP = new Set(['class','import','from','try','except','finally','with','lambda','del','global','nonlocal','raise','assert','yield','as']);
 
 /* ---------- helpers ---------- */
 const isF = x => x instanceof PyFloat;
@@ -483,6 +495,13 @@ function parse(toks, exprOnly){
     const t = cur();
     if (t.t === 'KW') {
       if (UNSUP.has(t.v)) throw new PyError('NotSupported', "'" + t.v + "' is not supported in this test", t.line);
+      if (t.v === 'def') return defStmt();
+      if (t.v === 'return') {
+        p++; const line = t.line; let e = null;
+        if (!isT('NEWLINE') && !isT('EOF') && !isT('DEDENT')) e = expr();
+        if (!isT('EOF') && !isT('DEDENT')) take('NEWLINE');
+        return { k:'return', e, line };
+      }
       if (t.v === 'if') return ifStmt();
       if (t.v === 'for') return forStmt();
       if (t.v === 'while') { p++; const c = expr(); return { k:'while', c, body: block(), line: t.line }; }
@@ -490,6 +509,15 @@ function parse(toks, exprOnly){
     }
     if (t.t === 'INDENT') throw new PyError('IndentationError', 'unexpected indent', t.line);
     return simple();
+  }
+  function defStmt(){
+    const line = cur().line; p++;
+    const name = take('NAME').v;
+    take('OP', '(');
+    const params = [];
+    if (!isT('OP', ')')) { do { params.push(take('NAME').v); } while (acc('OP', ',')); }
+    take('OP', ')');
+    return { k:'def', name, params, body: block(), line };
   }
   function ifStmt(){
     const line = cur().line; p++; const branches = []; let els = null;
@@ -722,7 +750,7 @@ function formatValue(v, spec, line){
 
 /* ---------- interpreter ---------- */
 class Interp {
-  constructor(opts){ this.o = opts; this.g = Object.create(null); this.steps = 0; this.max = opts.maxSteps || 300000; this.aborted = false; }
+  constructor(opts){ this.o = opts; this.g = Object.create(null); this.locals = null; this.steps = 0; this.max = opts.maxSteps || 300000; this.aborted = false; }
   tick(line){
     if (this.aborted) throw new PyError('KeyboardInterrupt', 'Program stopped', line);
     if (++this.steps > this.max) throw new PyError('TimeoutError', 'The program ran for too long (maybe an infinite loop)', line);
@@ -733,6 +761,11 @@ class Interp {
     this.tick(s.line); await this.tock();
     switch (s.k) {
       case 'expr': await this.ev(s.e); return;
+      case 'def': this.g[s.name] = { __fn: true, name: s.name, params: s.params, body: s.body }; return;
+      case 'return': {
+        if (!this.locals) throw new PyError('SyntaxError', "'return' outside function", s.line);
+        throw { __ret: true, v: s.e ? await this.ev(s.e) : null };
+      }
       case 'pass': return;
       case 'break': throw BREAK;
       case 'continue': throw CONT;
@@ -762,7 +795,7 @@ class Interp {
     throw new PyError('TypeError', "'" + typeName(x) + "' object is not iterable", line);
   }
   async assign(t, v){
-    if (t.k === 'name') { this.g[t.v] = v; return; }
+    if (t.k === 'name') { if (this.locals) this.locals[t.v] = v; else this.g[t.v] = v; return; }
     const o = await this.ev(t.o), i = await this.ev(t.i);
     if (!Array.isArray(o)) throw new PyError('TypeError', "'" + typeName(o) + "' object does not support item assignment", t.line);
     if (!isInt(i)) throw new PyError('TypeError', 'list indices must be integers', t.line);
@@ -774,6 +807,7 @@ class Interp {
     switch (e.k) {
       case 'lit': return e.v;
       case 'name': {
+        if (this.locals && e.v in this.locals) return this.locals[e.v];
         if (e.v in this.g) return this.g[e.v];
         throw new PyError('NameError', "name '" + e.v + "' is not defined", e.line);
       }
@@ -824,10 +858,23 @@ class Interp {
     throw new PyError('NotSupported', 'unsupported expression', e.line);
   }
   async argv(e){ const a = []; for (const x of e.a) a.push(await this.ev(x)); const kw = {}; for (const k in e.kw) kw[k] = await this.ev(e.kw[k]); return { a, kw }; }
+  async callUser(fn, a, line){
+    if (a.length > fn.params.length) throw new PyError('TypeError', fn.name + '() takes ' + fn.params.length + ' arguments (' + a.length + ' given)', line);
+    const saved = this.locals;
+    const loc = Object.create(null);
+    fn.params.forEach((p, i) => { loc[p] = i < a.length ? a[i] : null; });
+    this.locals = loc;
+    let ret = null;
+    try { await this.execBlock(fn.body); }
+    catch (err) { if (err && err.__ret) ret = err.v; else throw err; }
+    finally { this.locals = saved; }
+    return ret;
+  }
   async call(e){
     const name = e.name, line = e.line;
-    if (name in this.g) throw new PyError('TypeError', "'" + typeName(this.g[name]) + "' object is not callable", line);
     const { a, kw } = await this.argv(e);
+    if (this.g[name] && this.g[name].__fn) return await this.callUser(this.g[name], a, line);
+    if (name in this.g) throw new PyError('TypeError', "'" + typeName(this.g[name]) + "' object is not callable", line);
     const need = (lo, hi) => { if (a.length < lo || a.length > hi) throw new PyError('TypeError', name + '() takes ' + (lo === hi ? 'exactly ' + lo : 'at most ' + hi) + ' argument' + (hi === 1 ? '' : 's') + ' (' + a.length + ' given)', line); };
     switch (name) {
       case 'print': {
@@ -1079,16 +1126,23 @@ const FILL = [
     model:'return.' }
 ];
 
-/* ===== interactive task: run the real code ===== */
+/* ===== interactive task: assemble the code, then run it for real ===== */
 const TASK_TARGETS = [5, 10, 2, 7, 20];
-const TASK = { idx:0, passed:[false,false,false,false,false], expected:['','','','',''], out:'', running:false, fb:null, radius:'' };
+const TASK_SOLUTION = ['def', 'area', 'Area'];
+const TASK_BANK = ['def', 'Def', 'area', 'Area', 'return', 'Return', 'radius', 'Result'];
+const TASK = { idx:0, passed:[false,false,false,false,false], expected:['','','','',''], out:'', running:false, fb:null, radius:'5', placed:[null,null,null], sel:null };
 
-function bodySource(r){
-  return 'pi = 3.14\nradius = ' + r + '\narea = pi * radius * radius\nprint("Area =", area)\n';
+function assemble(words, r){
+  return words[0] + ' circle_area(radius):\n' +
+    '    pi = 3.14\n' +
+    '    ' + words[1] + ' = pi * radius * radius\n' +
+    '    return area\n\n' +
+    'result = circle_area(' + r + ')\n' +
+    'print("' + words[2] + ' =", result)\n';
 }
 async function initTaskExpected(){
   for(let i=0;i<TASK_TARGETS.length;i++){
-    try { const res = await PyI.runScripted(bodySource(TASK_TARGETS[i]), []); TASK.expected[i] = (res.out||'').trim(); }
+    try { const res = await PyI.runScripted(assemble(TASK_SOLUTION, TASK_TARGETS[i]), []); TASK.expected[i] = (res.out||'').trim(); }
     catch(e){ TASK.expected[i] = ''; }
   }
   renderTaskPanel();
@@ -1207,15 +1261,35 @@ function essayHtml(q, i){
     '</div></div></div>';
 }
 
+function slotHtml(i){
+  const w = TASK.placed[i];
+  return '<button type="button" class="slot'+(w?' filled':'')+(TASK.sel && !w ? ' ready':'')+'" data-slot="'+i+'">'+(w?esc(w):'____')+'</button>';
+}
+function bankHtml(){
+  return '<div class="bank">'+TASK_BANK.map(w => {
+    const inUse = TASK.placed.indexOf(w) >= 0;
+    return '<button type="button" class="chip'+(inUse?' used':'')+(TASK.sel===w?' sel':'')+'" data-chip="'+esc(w)+'">'+esc(w)+'</button>';
+  }).join('')+'</div>';
+}
 function taskPanelHtml(){
   const done = taskPts(), allDone = done === TASK_TARGETS.length, i = TASK.idx;
   const banner = allDone
     ? '<div class="task-target ok">✔ كل المهام صحيحة — ' + done + ' / ' + TASK_TARGETS.length + '</div>'
     : '<div class="task-target">المطلوب (' + (i+1) + ' من ' + TASK_TARGETS.length + '): اجعل الناتج <b class="mono">' + esc(TASK.expected[i] || '…') + '</b></div>';
   return banner +
-    '<pre class="code-box">def circle_area(radius):\n    pi = 3.14\n    area = pi * radius * radius\n    print("Area =", area)\n\ncircle_area(<input id="task-radius" class="code-in num" type="text" inputmode="decimal" value="' + esc(TASK.radius) + '" autocomplete="off" spellcheck="false">)</pre>'+
+    '<p class="task-lead">اختار الكلمة الصح من البنك وحطها في الفراغ، وبعدها اضغط Run. الكود بيتنفذ زي ما انت ركّبته بالظبط.<span class="en">Pick a word, tap a blank, then press Run. The code runs exactly as you assembled it.</span></p>'+
+    bankHtml()+
+    '<div class="code-box">'+
+      '<div class="cl">'+slotHtml(0)+' <span class="fn">circle_area</span>(radius):</div>'+
+      '<div class="cl">    pi = 3.14</div>'+
+      '<div class="cl">    '+slotHtml(1)+' = pi * radius * radius</div>'+
+      '<div class="cl">    <span class="kw">return</span> area</div>'+
+      '<div class="cl">&nbsp;</div>'+
+      '<div class="cl">result = <span class="fn">circle_area</span>(<input id="task-radius" class="code-in num" type="text" inputmode="decimal" value="'+esc(TASK.radius)+'" autocomplete="off" spellcheck="false">)</div>'+
+      '<div class="cl"><span class="fn">print</span>("'+slotHtml(2)+' =", result)</div>'+
+    '</div>'+
     '<div class="task-row">'+
-      '<button type="button" class="btn-run" data-run-task' + (TASK.running?' disabled':'') + '>▶ Run / تشغيل</button>'+
+      '<button type="button" class="btn-run" data-run-task'+(TASK.running?' disabled':'')+'>▶ Run / تشغيل</button>'+
       '<span class="task-score num">' + done + ' / ' + TASK_TARGETS.length + '</span>'+
     '</div>'+
     '<div class="console"><div class="cbar">OUTPUT • ناتج البرنامج</div><pre id="task-out">' + esc(TASK.out) + '</pre></div>'+
@@ -1224,8 +1298,8 @@ function taskPanelHtml(){
 function codePanelHtml(){
   return '<div class="ctrl-intro">'+
     '<span class="av">🐍</span>'+
-    '<div><p class="ie en">Run the code: change the radius in the last line, press Run, and the real output appears below. Each mark is earned only when the output matches what is asked.</p>'+
-    '<p class="ia">شغّل الكود: غيّر قيمة نصف القطر في آخر سطر، اضغط Run، وشوف الناتج الحقيقي من تنفيذ الكود • الدرجة بتتحسب لما الناتج يطابق المطلوب.</p></div>'+
+    '<div><p class="ie en">Complete the code, then run it: tap a word from the bank, tap a blank, and press Run. Each mark is earned only when the real output matches what is asked.</p>'+
+    '<p class="ia">كمّل الكود وشغّله: اختار كلمة من البنك، اضغط على الفراغ، وبعدها Run • الدرجة بتتحسب لما الناتج الحقيقي يطابق المطلوب.</p></div>'+
   '</div>'+
   '<div id="task-panel">'+ taskPanelHtml() +'</div>';
 }
@@ -1233,26 +1307,33 @@ function renderTaskPanel(){ const el = $('task-panel'); if(el) el.innerHTML = ta
 
 async function runTask(){
   const inp = $('task-radius');
-  const raw = inp ? inp.value.trim() : '';
-  TASK.radius = raw;
-  const r = Number(raw.replace(',', '.'));
-  if(!raw || !isFinite(r)){ TASK.fb = { cls:'no', t:'اكتب قيمة رقمية لنصف القطر الأول.' }; TASK.out=''; renderTaskPanel(); return; }
+  if(inp) TASK.radius = inp.value.trim();
+  const missing = TASK.placed.filter(w => !w).length;
+  if(missing){ TASK.fb = { cls:'no', t:'فيه ' + missing + ' فراغ فاضي — كمّل الكود الأول.' }; TASK.out=''; renderTaskPanel(); return; }
+  const raw = TASK.radius;
+  const r = Number(String(raw).replace(',', '.'));
+  if(!raw || !isFinite(r)){ TASK.fb = { cls:'no', t:'اكتب قيمة رقمية لنصف القطر.' }; TASK.out=''; renderTaskPanel(); return; }
   TASK.running = true; renderTaskPanel();
+  const src = assemble(TASK.placed, r);
   let res;
-  try { res = await PyI.runScripted(bodySource(r), []); }
+  try { res = await PyI.runScripted(src, []); }
   catch(e){ res = { ok:false, out:'', error:{ type:'Error', msg:String((e&&e.message)||e) } }; }
   TASK.running = false;
-  if(res.error){ TASK.out = res.error.type + ': ' + res.error.msg; TASK.fb = { cls:'no', t:'الكود طلع خطأ — راجع القيمة.' }; renderTaskPanel(); return; }
+  if(res.error){
+    TASK.out = res.error.type + ': ' + res.error.msg + (res.error.line ? ' (سطر ' + res.error.line + ')' : '');
+    TASK.fb = { cls:'no', t:'الكود طلع خطأ. راجع الكلمات اللي حطيتها في الفراغات.' };
+    renderTaskPanel(); return;
+  }
   const out = (res.out || '').trim();
   TASK.out = out;
   const i = TASK.idx;
   if(TASK.expected[i] && out === TASK.expected[i]){
     TASK.passed[i] = true;
-    TASK.fb = { cls:'ok', t:'✔ صح — الناتج مطابق للمطلوب (' + out + ')' };
+    TASK.fb = { cls:'ok', t:'✔ صح — الكود اشتغل والناتج مطابق (' + out + ')' };
     const nx = TASK.passed.findIndex(x => !x);
     TASK.idx = nx < 0 ? TASK_TARGETS.length - 1 : nx;
   } else {
-    TASK.fb = { cls:'no', t:'✘ الناتج مختلف عن المطلوب. جرّب قيمة نصف قطر تانية.' };
+    TASK.fb = { cls:'no', t:'✘ الكود اشتغل بس الناتج مختلف عن المطلوب: ' + out };
   }
   renderTaskPanel();
   updateProgress();
@@ -1288,6 +1369,8 @@ function updateProgress(){
 }
 
 document.addEventListener('input', function(e){
+  const tr = e.target && e.target.closest && e.target.closest('#task-radius');
+  if(tr){ TASK.radius = tr.value; return; }
   const sa = e.target && e.target.closest && e.target.closest('[data-short]');
   if(sa){ state.short[sa.getAttribute('data-short')] = sa.value; updateProgress(); return; }
   const ta = e.target && e.target.closest && e.target.closest('[data-essay]');
@@ -1306,6 +1389,15 @@ document.addEventListener('click', function(e){
   if(tf){ const id = tf.getAttribute('data-tf'); state.tf[id] = tf.getAttribute('data-val')==='1'; refreshQ(id); updateProgress(); return; }
   const mc = t.closest && t.closest('[data-mcq]');
   if(mc){ const id = mc.getAttribute('data-mcq'); state.mcq[id] = Number(mc.getAttribute('data-opt')); refreshQ(id); updateProgress(); return; }
+  const chip = t.closest && t.closest('[data-chip]');
+  if(chip){ TASK.sel = chip.getAttribute('data-chip'); renderTaskPanel(); return; }
+  const slot = t.closest && t.closest('[data-slot]');
+  if(slot){
+    const idx = Number(slot.getAttribute('data-slot'));
+    if(TASK.placed[idx]){ TASK.placed[idx] = null; renderTaskPanel(); return; }
+    if(TASK.sel){ TASK.placed[idx] = TASK.sel; TASK.sel = null; renderTaskPanel(); }
+    return;
+  }
   const rn = t.closest && t.closest('[data-run-task]');
   if(rn){ runTask(); return; }
   if(t.closest('#btn-start')){ startExam(); return; }
