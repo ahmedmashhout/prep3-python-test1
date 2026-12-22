@@ -113,10 +113,10 @@ button,input,textarea{font-family:inherit}
 .chip{border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:9px 14px;font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:800;color:#0f172a;cursor:pointer;transition:all .15s}
 .chip.sel{border-color:#059669;background:#ecfdf5;color:#047857;box-shadow:0 0 0 3px rgba(5,150,105,.18)}
 .chip.used{opacity:.55;border-color:#a7f3d0;background:#f0fdf4}
-.slot{display:inline-block;min-width:62px;border:2px dashed #94a3b8;border-radius:9px;background:#1e293b;color:#fde68a;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:800;padding:1px 8px;cursor:pointer;vertical-align:middle}
+.slot{display:inline-block;margin:4px 0;min-width:62px;border:2px dashed #94a3b8;border-radius:9px;background:#1e293b;color:#fde68a;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:800;padding:1px 8px;cursor:pointer;vertical-align:middle}
 .slot.filled{border-style:solid;border-color:#34d399;background:#064e3b;color:#a7f3d0}
 .slot.ready{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.2)}
-.cl{white-space:pre-wrap;line-height:1.9}
+.cl{white-space:pre-wrap;line-height:2.7}
 .cl .fn{color:#93c5fd}
 .cl .kw{color:#f0abfc}
 .task-lead{font-size:12.5px;font-weight:700;color:#334155;margin:0 0 11px;text-align:start}
@@ -1058,16 +1058,16 @@ const MCQ = [
       { en:'It calls the function', ar:'يستدعي الدالة' }
     ],
     why:'من جدول print vs. return: return يُرجع القيمة من الدالة ويمكن حفظها في متغير.' },
-  { id:'mc5', a:2,
-    en:'According to the lesson, the output of circle_area(5) using pi = 3.14 is:',
-    ar:'حسب الدرس، ناتج circle_area(5) باستخدام pi = 3.14 هو:',
+  { id:'mc5', a:1,
+    en:'In the function def circle_area(radius), what is radius?',
+    ar:'في الدالة def circle_area(radius)، ما هو radius؟',
     opts:[
-      { en:'15.7', ar:'15.7' },
-      { en:'31.4', ar:'31.4' },
-      { en:'78.5', ar:'78.5' },
-      { en:'157', ar:'157' }
+      { en:'A constant value used in the calculation', ar:'قيمة ثابتة تُستخدم في الحساب' },
+      { en:'The parameter that receives the value passed when the function is called', ar:'المعامل الذي يستقبل القيمة التي تُمرَّر عند استدعاء الدالة' },
+      { en:'The result that the function returns', ar:'النتيجة التي ترجعها الدالة' },
+      { en:'The name of the function', ar:'اسم الدالة' }
     ],
-    why:'المساحة = 3.14 × 5 × 5 = 78.5، وهو الناتج المكتوب في الدرس.' }
+    why:'radius معامل (Parameter): يستقبل القيمة التي نمررها عند استدعاء الدالة، ولذلك تسمح نفس الدالة بحساب مساحات مختلفة مثل circle_area(5) و circle_area(10).' }
 ];
 
 const TERMS = [
@@ -1128,17 +1128,17 @@ const FILL = [
 
 /* ===== interactive task: assemble the code, then run it for real ===== */
 const TASK_TARGETS = [5, 10, 2, 7, 20];
-const TASK_SOLUTION = ['def', 'area', 'Area'];
-const TASK_BANK = ['def', 'Def', 'area', 'Area', 'return', 'Return', 'radius', 'Result'];
-const TASK = { idx:0, passed:[false,false,false,false,false], expected:['','','','',''], out:'', running:false, fb:null, radius:'5', placed:[null,null,null], sel:null };
+const TASK_SOLUTION = ['def', 'radius', 'area', 'return', 'Area'];
+const TASK_BANK = ['def', 'Def', 'radius', 'Radius', 'area', 'Area', 'return', 'Return', 'print', 'Result'];
+const TASK = { idx:0, passed:[false,false,false,false,false], expected:['','','','',''], out:'', running:false, fb:null, radius:'5', placed:[null,null,null,null,null], sel:null };
 
 function assemble(words, r){
-  return words[0] + ' circle_area(radius):\n' +
+  return words[0] + ' circle_area(' + words[1] + '):\n' +
     '    pi = 3.14\n' +
-    '    ' + words[1] + ' = pi * radius * radius\n' +
-    '    return area\n\n' +
+    '    ' + words[2] + ' = pi * radius * radius\n' +
+    '    ' + words[3] + ' area\n\n' +
     'result = circle_area(' + r + ')\n' +
-    'print("' + words[2] + ' =", result)\n';
+    'print("' + words[4] + ' =", result)\n';
 }
 async function initTaskExpected(){
   for(let i=0;i<TASK_TARGETS.length;i++){
@@ -1263,7 +1263,7 @@ function essayHtml(q, i){
 
 function slotHtml(i){
   const w = TASK.placed[i];
-  return '<button type="button" class="slot'+(w?' filled':'')+(TASK.sel && !w ? ' ready':'')+'" data-slot="'+i+'">'+(w?esc(w):'____')+'</button>';
+  return '<button type="button" class="slot'+(w?' filled':'')+(TASK.sel && !w ? ' ready':'')+'" data-slot="'+i+'">'+(w?esc(w):'?')+'</button>';
 }
 function bankHtml(){
   return '<div class="bank">'+TASK_BANK.map(w => {
@@ -1280,13 +1280,13 @@ function taskPanelHtml(){
     '<p class="task-lead">اختار الكلمة الصح من البنك وحطها في الفراغ، وبعدها اضغط Run. الكود بيتنفذ زي ما انت ركّبته بالظبط.<span class="en">Pick a word, tap a blank, then press Run. The code runs exactly as you assembled it.</span></p>'+
     bankHtml()+
     '<div class="code-box">'+
-      '<div class="cl">'+slotHtml(0)+' <span class="fn">circle_area</span>(radius):</div>'+
+      '<div class="cl">'+slotHtml(0)+' <span class="fn">circle_area</span>('+slotHtml(1)+'):</div>'+
       '<div class="cl">    pi = 3.14</div>'+
-      '<div class="cl">    '+slotHtml(1)+' = pi * radius * radius</div>'+
-      '<div class="cl">    <span class="kw">return</span> area</div>'+
+      '<div class="cl">    '+slotHtml(2)+' = pi * radius * radius</div>'+
+      '<div class="cl">    '+slotHtml(3)+' area</div>'+
       '<div class="cl">&nbsp;</div>'+
       '<div class="cl">result = <span class="fn">circle_area</span>(<input id="task-radius" class="code-in num" type="text" inputmode="decimal" value="'+esc(TASK.radius)+'" autocomplete="off" spellcheck="false">)</div>'+
-      '<div class="cl"><span class="fn">print</span>("'+slotHtml(2)+' =", result)</div>'+
+      '<div class="cl"><span class="fn">print</span>("'+slotHtml(4)+' =", result)</div>'+
     '</div>'+
     '<div class="task-row">'+
       '<button type="button" class="btn-run" data-run-task'+(TASK.running?' disabled':'')+'>▶ Run / تشغيل</button>'+
