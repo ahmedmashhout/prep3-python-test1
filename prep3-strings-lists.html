@@ -292,10 +292,10 @@
       </div>
       <label class="fl" for="studentName">Student Name <span class="ar-in">(اسم الطالب)</span> <span class="req">*</span></label>
       <input id="studentName" class="ti" type="text" placeholder="Enter your full name / اكتب اسمك..." autocomplete="name" />
-      <label class="fl" for="studentClass">Class / Group <span class="ar-in">(الفصل)</span> <span class="req">*</span></label>
-      <input id="studentClass" class="ti" type="text" placeholder="e.g. 3/1 or 3/2" />
+      <label class="fl" for="studentNumber">Student Number <span class="ar-in">(رقم الطالب)</span> <span class="req">*</span></label>
+      <input id="studentNumber" class="ti" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234" />
       <div id="step1Error" class="errbox hidden">
-        Please enter both your full name and class before starting the exam. / من فضلك اكتب اسمك وفصلك أولاً للدخول إلى الامتحان.
+        Please enter your name and student number before starting the exam. / من فضلك اكتب اسمك ورقم الطالب أولاً للدخول إلى الامتحان.
       </div>
       <button type="button" id="startBtn" class="btn-start">Start Exam &nbsp;/&nbsp; ابدأ الامتحان</button>
       <p class="hint-line">
@@ -309,7 +309,7 @@
     <div class="stubar">
       <div class="stuname">Student: <b id="activeStudentName"></b></div>
       <div class="sturight">
-        <span class="stuclass">Class: <b id="activeStudentClass"></b></span>
+        <span class="stuclass">Student Number: <b id="activeStudentNumber"></b></span>
         <button type="button" id="editInfo" class="linkbtn">Edit Info</button>
       </div>
     </div>
@@ -325,14 +325,14 @@
 /* ===================== Google Form wiring =====================
    Form "Ict3 Prep"  ->  responses sheet "Ict3 Prep (الردود)"
    (spreadsheet id 1kOnI3YCOxjjqiKSGbNESCD3aScEHx00pVkkITSuAeEc)
-   Questions: Student Name / Class / Score  (Score carries "X / Y (Z%)")
+   Questions: Student Name / رقم الطالب (Student Number) / Score  (Score carries "X / Y (Z%)")
    ============================================================== */
 const GOOGLE_FORM_CONFIG = {
   enabled: true,
   actionUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeTl87re7-H-KQ_7CKcwY-sCxqomeHTzSCBrLvaIm7qc77gcA/formResponse",
   entries: {
     studentName: "entry.151874635",
-    studentClass: "entry.1437957044",
+    studentNumber: "entry.1437957044",
     score: "entry.467006984"
   }
 };
@@ -1173,7 +1173,24 @@ const fmtAr = function (s) { return fmt(String(s).replace(/(`[^`]+`)\s*\.\s*$/, 
 const normTerm = function (s) { return String(s || '').toLowerCase().replace(/[()"'’“”.]/g, '').replace(/\s+/g, ''); };
 const fmtMark = function (n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10); };
 
-let student = { name: '', cls: '' };
+let student = { name: '', num: '' };
+/* ---- بوابة الرقم: الرقم هو أساس الربط، والاسم أي نص ---- */
+const CHECKNUM_URL = "https://script.google.com/macros/s/AKfycbwdXZMzi5pAfxbH0uSDeOEho9fcmfru8nUW-KiOkhKH24bvqlQl4VcBGFTKwWONNIHg/exec";
+function digitsOnly(s){
+  return String(s||'').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+    .replace(/\s+/g,'');
+}
+async function checkNumber(num){
+  try{
+    const res = await fetch(CHECKNUM_URL + "?action=checknum&num=" + encodeURIComponent(num), {cache:'no-store'});
+    const data = await res.json();
+    if(res.ok && data && data.ok === true && typeof data.found === 'boolean') return {ok:true, found:data.found};
+    if(data && data.ok === false && data.error === 'rate_limited') return {ok:false, rate:true};
+    return {ok:false};
+  }catch(e){ return {ok:false}; }
+}
+
 const ranTasks = {};
 
 /* ---------- render ---------- */
@@ -1502,7 +1519,7 @@ function showResult(R) {
     '<div><span class="pct-badge">' + pct + '%</span>' +
     '<div class="res-msg">' + esc(msg[0]) + '</div>' +
     '<div class="res-msg-ar font-ar">' + esc(msg[1]) + '</div></div></div>' +
-    '<div class="res-who">Student: <b>' + esc(student.name) + '</b> &nbsp;•&nbsp; Class: <b>' + esc(student.cls) + '</b></div>' +
+    '<div class="res-who">Student: <b>' + esc(student.name) + '</b> &nbsp;•&nbsp; Student Number: <b>' + esc(student.num) + '</b></div>' +
     '</div><div class="res-body">' +
     '<div class="breakdown">' +
     '<div class="bd"><div class="l">Part 1 • True / False</div><div class="v">' + fmtMark(R.p1) + ' / 5</div></div>' +
@@ -1565,7 +1582,7 @@ async function sendToForm(scoreText) {
   const E = GOOGLE_FORM_CONFIG.entries;
   const body = new URLSearchParams();
   body.append(E.studentName, student.name);
-  body.append(E.studentClass, student.cls);
+  body.append(E.studentNumber, student.num);
   body.append(E.score, scoreText);
 
   async function attempt() {
@@ -1589,18 +1606,40 @@ async function sendToForm(scoreText) {
 }
 
 /* ---------- student gate ---------- */
-function startExam() {
-  const nameVal = $('#studentName').value.trim();
-  const classVal = $('#studentClass').value.trim();
+async function startExam() {
+  const nameVal = $('#studentName').value.trim().replace(/\s+/g, ' ');
+  const numVal = digitsOnly($('#studentNumber').value);
   const err = $('#step1Error');
-  if (!nameVal || !classVal) {
+  if (!nameVal || !/^\d{2,8}$/.test(numVal)) {
+    err.textContent = !nameVal
+      ? 'Please enter your name before starting the exam. / من فضلك اكتب اسمك أولاً للدخول إلى الامتحان.'
+      : 'Please enter your student number (digits only). / اكتب رقم الطالب بالأرقام.';
+    err.classList.remove('hidden');
+    (!nameVal ? $('#studentName') : $('#studentNumber')).focus();
+    return;
+  }
+  const btn = $('#startBtn');
+  if (btn.disabled) return;
+  const btnHTML = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'بيتحقق من رقمك…';
+  let res = await checkNumber(numVal);
+  if (!res.ok) res = await checkNumber(numVal);
+  btn.disabled = false; btn.innerHTML = btnHTML;
+  if (!res.ok) {
+    err.textContent = 'مش عارفين نتأكد من رقمك دلوقتي. اضغط «ابدأ الامتحان» تاني بعد لحظة. / We could not confirm your number just now. Please try again.';
     err.classList.remove('hidden');
     return;
   }
+  if (!res.found) {
+    err.textContent = 'الرقم ده مش موجود في قايمة الأستاذ. راجع رقمك أو اسأل أ. أحمد. / This number is not on the teacher\u2019s list. Check it, or ask Mr Ahmed.';
+    err.classList.remove('hidden');
+    $('#studentNumber').focus();
+    return;
+  }
   err.classList.add('hidden');
-  student = { name: nameVal, cls: classVal };
+  student = { name: nameVal, num: numVal };
   $('#activeStudentName').textContent = nameVal;
-  $('#activeStudentClass').textContent = classVal;
+  $('#activeStudentNumber').textContent = numVal;
   $('#step1').classList.add('hidden');
   $('#step2').classList.remove('hidden');
   renderExam();

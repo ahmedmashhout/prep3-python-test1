@@ -96,7 +96,7 @@ h3.sub small{color:var(--muted);font-weight:500;font-size:14px;margin-left:8px}
 <script>
 const CONFIG = {
   FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSfLM3RXJNA4b_IBN5Q7ZTrQJsUuT1nHy8TbW3Gyu_r9Q5yxOw/formResponse',
-  ENTRIES: { name:'entry.226167390', cls:'entry.429858500', score:'entry.1877470863', code1:'entry.1661901642', code2:'entry.1417761463', essay:'entry.6009729' },
+  ENTRIES: { name:'entry.226167390', num:'entry.1248844213', score:'entry.1877470863', code1:'entry.1661901642', code2:'entry.1417761463', essay:'entry.6009729' },
   WHATSAPP: ''
 };
 const TEST = {
@@ -834,7 +834,24 @@ const nums = s => (String(s).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 const stripC = c => c.replace(/#.*$/gm, '');
 function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-let student = { name:'', cls:'' };
+let student = { name:'', num:'' };
+/* ---- بوابة الرقم: الرقم هو أساس الربط، والاسم أي نص ---- */
+const CHECKNUM_URL = "https://script.google.com/macros/s/AKfycbwdXZMzi5pAfxbH0uSDeOEho9fcmfru8nUW-KiOkhKH24bvqlQl4VcBGFTKwWONNIHg/exec";
+function digitsOnly(s){
+  return String(s||'').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+    .replace(/\s+/g,'');
+}
+async function checkNumber(num){
+  try{
+    const res = await fetch(CHECKNUM_URL + "?action=checknum&num=" + encodeURIComponent(num), {cache:'no-store'});
+    const data = await res.json();
+    if(res.ok && data && data.ok === true && typeof data.found === 'boolean') return {ok:true, found:data.found};
+    if(data && data.ok === false && data.error === 'rate_limited') return {ok:false, rate:true};
+    return {ok:false};
+  }catch(e){ return {ok:false}; }
+}
+
 $('#ttl').textContent = TEST.title;
 $('#ttlAr').textContent = TEST.titleAr;
 
@@ -845,18 +862,25 @@ function renderStart(){
     <div class="ar">${fmt(TEST.introAr)}</div>
     <label class="f">Your full name <span class="ar">اسمك بالكامل</span>
       <input class="t" id="nm" autocomplete="name" placeholder="e.g. Omar Ahmed"></label>
-    <label class="f">Your class <span class="ar">فصلك</span>
-      <input class="t" id="cl" placeholder="e.g. Prep 3 / A"></label>
+    <label class="f">Your student number <span class="ar">رقم الطالب</span> *
+      <input class="t" id="num" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234"></label>
     <div class="err" id="er"></div>
     <button class="btn" id="go">Start the test &nbsp;•&nbsp; ابدأ الاختبار</button>
     <p class="note">You will write Python code, run it, and see the output right away. Your score appears at the end.<br><span dir="rtl" style="display:block;text-align:right">هتكتب كود Python وتشغّله وتشوف الناتج قدامك على طول، ودرجتك بتظهر في الآخر.</span></p>
     ${CONFIG.FORM_URL ? '' : '<div class="testmode">Test mode: results are not sent yet (Google Form is not connected).</div>'}
   </div>`;
-  $('#go').onclick = () => {
-    const n = $('#nm').value.trim(), c = $('#cl').value.trim();
-    if (n.length < 3){ $('#er').textContent = 'Please write your full name. / اكتب اسمك بالكامل.'; return; }
-    if (!c){ $('#er').textContent = 'Please write your class. / اكتب فصلك.'; return; }
-    student = { name:n, cls:c }; renderTest();
+  $('#go').onclick = async () => {
+    const n = $('#nm').value.trim().replace(/\s+/g,' '), num = digitsOnly($('#num').value);
+    if (!n){ $('#er').textContent = 'Please write your name. / اكتب اسمك.'; $('#nm').focus(); return; }
+    if (!/^\d{2,8}$/.test(num)){ $('#er').textContent = 'Please write your student number (digits only). / اكتب رقم الطالب بالأرقام.'; $('#num').focus(); return; }
+    const btn = $('#go'); if (btn.disabled) return;
+    const btnHTML = btn.innerHTML; btn.disabled = true; btn.textContent = 'بيتحقق من رقمك…';
+    let res = await checkNumber(num);
+    if (!res.ok) res = await checkNumber(num);
+    btn.disabled = false; btn.innerHTML = btnHTML;
+    if (!res.ok){ $('#er').textContent = 'مش عارفين نتأكد من رقمك دلوقتي. اضغط «ابدأ الاختبار» تاني بعد لحظة. / We could not confirm your number just now. Please try again.'; return; }
+    if (!res.found){ $('#er').textContent = 'الرقم ده مش موجود في قايمة الأستاذ. راجع رقمك أو اسأل أ. أحمد. / This number is not on the teacher\u2019s list. Check it, or ask Mr Ahmed.'; $('#num').focus(); return; }
+    student = { name:n, num:num }; renderTest();
   };
 }
 
@@ -905,7 +929,7 @@ function setupTask(task, i){
 }
 
 function renderTest(){
-  $('#who').innerHTML = 'Student: <b>' + esc(student.name) + '</b> &nbsp;•&nbsp; ' + esc(student.cls);
+  $('#who').innerHTML = 'Student: <b>' + esc(student.name) + '</b> &nbsp;•&nbsp; ' + esc(student.num);
   window.scrollTo(0,0);
   window.onbeforeunload = () => true;
   let h = '';
@@ -983,7 +1007,7 @@ function showResult(R){
 
 async function send(R, scoreText){
   const st = $('#status'), extra = $('#extra');
-  const summary = `${student.name} (${student.cls}) - ${scoreText}`;
+  const summary = `${student.name} (رقم الطالب: ${student.num}) - ${scoreText}`;
   if (CONFIG.WHATSAPP){
     extra.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(summary)}">Send my score on WhatsApp</a></p>`;
   }
@@ -992,7 +1016,7 @@ async function send(R, scoreText){
   }
   const E = CONFIG.ENTRIES, body = new URLSearchParams();
   const label = (i) => `# ===== Task ${i+1}: ${TEST.tasks[i].en} =====\n` + (R.codes[i] || '');
-  body.set(E.name, student.name); body.set(E.cls, student.cls); body.set(E.score, scoreText);
+  body.set(E.name, student.name); body.set(E.num, student.num); body.set(E.score, scoreText);
   body.set(E.code1, [0,1].filter(i => i < R.codes.length).map(label).join('\n\n'));
   body.set(E.code2, R.codes.map((_, i) => i).filter(i => i >= 2).map(label).join('\n\n'));
   body.set(E.essay, R.essays.map((t,i)=>`Q${i+1}: ${t || '(no answer)'}`).join('\n\n'));
