@@ -185,6 +185,11 @@
     padding:8px 9px;font-size:16px;font-family:ui-monospace,Consolas,monospace
   }
   .inrow span{color:#94a3b8;font-size:11px;font-weight:800;flex:0 0 auto}
+  .inrow .inbtn{flex:0 0 auto;border:0;border-radius:10px;background:#059669;color:#fff;font-weight:900;font-size:14px;padding:11px 14px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+  .inrow .inbtn:active{background:#047857}
+  .inhint{padding:7px 11px 0;background:#101a33;color:#fde68a;font-size:12.5px;font-weight:800;direction:rtl;text-align:right}
+  .keys button{touch-action:manipulation}
+  textarea.code{touch-action:manipulation}
 
   .keys .kl{flex:0 0 100%;color:#94a3b8;font-size:10.5px;font-weight:800;font-family:system-ui,sans-serif;direction:rtl;text-align:right}
   .keys.w button{background:#164e63;font-size:13px;padding:0 9px}
@@ -1318,7 +1323,8 @@ function renderExam() {
   /* Part 4 */
   h += '<div class="card">' + cardHead('Part 4: Write and run Python code', 'الجزء الرابع: اكتب كود Python ونفّذه', '6 Marks') + '<div class="card-body">';
   h += '<p class="note" style="margin:0 0 11px">Each task has its own editor and its own <b>Run</b> button. Your mark comes from actually running your code, not from how it looks.<br>' +
-    '<span class="font-ar" style="display:block;margin-top:3px">كل مهمة ليها محررها وزرار <b>Run</b> بتاعها. الدرجة بتتحسب من تشغيل الكود فعلاً، مش من شكله.</span></p>';
+    '<span class="font-ar" style="display:block;margin-top:3px">كل مهمة ليها محررها وزرار <b>Run</b> بتاعها. الدرجة بتتحسب من تشغيل الكود فعلاً، مش من شكله.<br>' +
+    '✍️ الكود مكتوب جاهز وفيه فراغات <b>____</b>: دوس زرار «الفراغ التالي» واكتب مكان الفراغ، أو دوس على أزرار الرموز وكلمات بايثون تحت المحرر وهتتكتب مكان المؤشر. وبعدين دوس <b>Run</b>، ولو البرنامج طلب كلمة اكتبها في الخانة ودوس «إدخال ⏎».</span></p>';
   EXAM.tasks.forEach(function (t, i) { h += renderTask(t, i); });
   h += '</div></div>';
 
@@ -1327,7 +1333,7 @@ function renderExam() {
   updateProgress();
 }
 
-const SYM = [['(|)','( )'],['[|]','[ ]'],['"|"','" "'],["'|'","' '"],[')',')'],[']',']'],[':',':'],['=','='],['.','.'],[',',','],['+','+'],['-','-'],['*','*'],['/','/'],['%','%'],['<','<'],['>','>'],['#','#'],['    ','tab']];
+const SYM = [['(|)','( )'],['[|]','[ ]'],['"|"','" "'],["'|'","' '"],[')',')'],[']',']'],[':',':'],['=','='],['.','.'],[',',','],['+','+'],['-','-'],['*','*'],['/','/'],['%','%'],['<','<'],['>','>'],['#','#'],['_','_'],['    ','tab']];
 const WORDS = ['print(|)','input(|)','len(|)','str(|)','int(|)','.upper()','.lower()','.append(|)','[0]','[-1]','[-2]','for x in |:','if |:','else:','in','True','False'];
 const CHEAT = [
   ['input("msg")', 'يقرأ نصًا من المستخدم'],
@@ -1343,7 +1349,7 @@ const CHEAT = [
 function renderTask(t, i) {
   const label = i === 3 ? 'LISTS' : 'STRINGS';
   const kb = function (arr, cls, lbl) {
-    return '<div class="keys ' + cls + '"' + (cls === 's' ? ' id="keys' + i + '"' : '') + '><div class="kl">' + lbl + '</div>' + arr.map(function (k) {
+    return '<div class="keys ' + cls + '"' + (cls === 's' ? ' id="keys' + i + '"' : ' id="wkeys' + i + '"') + '><div class="kl">' + lbl + '</div>' + arr.map(function (k) {
       const v = Array.isArray(k) ? k[0] : k, shown = Array.isArray(k) ? k[1] : k.replace('|', '');
       return '<button type="button" data-k="' + esc(v) + '">' + (v === '    ' ? 'tab' : esc(shown)) + '</button>';
     }).join('') + '</div>';
@@ -1371,7 +1377,8 @@ function renderTask(t, i) {
     '<button type="button" class="btn-clr" id="clr' + i + '">Clear</button></div>' +
     '<div class="chkout" id="chkout' + i + '"></div>' +
     '<div class="console"><div class="cbar">OUTPUT • ناتج البرنامج</div><pre id="out' + i + '"></pre>' +
-    '<div class="inrow" id="row' + i + '" hidden><span>input ⏎</span><input id="inp' + i + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type input and press Enter"></div>' +
+    '<div class="inhint" id="hint' + i + '" hidden>اكتب الكلمة ودوس «إدخال ⏎» عشان البرنامج يكمل</div>' +
+    '<div class="inrow" id="row' + i + '" hidden><span>input ⏎</span><input id="inp' + i + '" enterkeyhint="go" placeholder="اكتب الكلمة هنا" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="اكتب الكلمة ودوس إدخال"><button type="button" class="inbtn" id="inb' + i + '">إدخال ⏎ Enter</button></div>' +
     '</div></div></div>';
   return h;
 }
@@ -1413,7 +1420,7 @@ function insertAt(ed, txt) {
 }
 
 function setupTask(task, i) {
-  const ed = $('#ed' + i), out = $('#out' + i), row = $('#row' + i), inp = $('#inp' + i);
+  const ed = $('#ed' + i), out = $('#out' + i), row = $('#row' + i), inp = $('#inp' + i), hint = $('#hint' + i), inb = $('#inb' + i);
   const runB = $('#run' + i), stopB = $('#stop' + i), clrB = $('#clr' + i);
   ed.value = task.starter;
   const startText = (HELP.fill && FILL[i]) ? task.starter.split('\n')[0] + '\n' + FILL[i] : HELP.steps ? task.starter : task.starter.split('\n\n# ')[0] + '\n';
@@ -1456,13 +1463,13 @@ function setupTask(task, i) {
       input: function (prompt) {
         return new Promise(function (resolve, reject) {
           write(prompt);
-          row.hidden = false; inp.value = ''; inp.focus();
+          row.hidden = false; if (hint) hint.hidden = false; inp.value = ''; inp.focus(); setTimeout(function(){ row.scrollIntoView({block:'center', behavior:'smooth'}); }, 250);
           pending = { resolve: resolve, reject: reject };
         });
       },
       onReady: function (it) { interp = it; }
     });
-    row.hidden = true; pending = null;
+    row.hidden = true; if (hint) hint.hidden = true; pending = null;
     if (interp && interp.aborted) write('\n--- stopped ---\n', 'csys');
     else if (!res.ok) { write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr'); const tp = /____/.test(ed.value) ? 'لسه فيه فراغات ____ محتاجة تكملها: اضغط ⏭ الفراغ التالي واكتب مكانه.' : errTip(res.error); if (tp) write('💡 ' + tp + '\n', 'csys'); }
     else {
@@ -1473,21 +1480,23 @@ function setupTask(task, i) {
     runB.disabled = false; stopB.disabled = true;
   }
 
+  function submitInput() {
+    if (!pending) return;
+    const v = inp.value;
+    write(v + '\n', 'cin');
+    row.hidden = true; if (hint) hint.hidden = true;
+    const p = pending; pending = null;
+    p.resolve(v);
+  }
   inp.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && pending) {
-      e.preventDefault();
-      const v = inp.value;
-      write(v + '\n', 'cin');
-      row.hidden = true;
-      const p = pending; pending = null;
-      p.resolve(v);
-    }
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitInput(); }
   });
+  if (inb) inb.addEventListener('click', submitInput);
 
   runB.onclick = runIt;
   stopB.onclick = function () {
     if (interp) interp.aborted = true;
-    if (pending) { const p = pending; pending = null; row.hidden = true; p.reject(new Error('stopped')); }
+    if (pending) { const p = pending; pending = null; row.hidden = true; if (hint) hint.hidden = true; p.reject(new Error('stopped')); }
   };
   clrB.onclick = function () { out.textContent = ''; };
   $('#rst' + i).onclick = function () { if (confirm('Reset the code to the starter? / مسح كودك والرجوع للبداية؟')) { ed.value = startText; out.textContent = ''; $('#chkout' + i).innerHTML = ''; } };
@@ -1502,8 +1511,13 @@ function setupTask(task, i) {
     }).join('');
     chkB.disabled = false;
   };
-  document.querySelectorAll('#keys' + i + ' button').forEach(function (b) {
+  document.querySelectorAll('#keys' + i + ' button, #wkeys' + i + ' button').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     b.addEventListener('click', function () { insertAt(ed, b.dataset.k); ed.focus(); });
+  });
+  ed.addEventListener('input', function () {
+    const v = ed.value, nv = v.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-');
+    if (nv !== v) { const a = ed.selectionStart, b2 = ed.selectionEnd; ed.value = nv; ed.setSelectionRange(a, b2); }
   });
 }
 

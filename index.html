@@ -83,6 +83,10 @@ h2.part .pts{margin-left:auto;font-size:14px;color:var(--muted);font-weight:600}
 .inrow[hidden]{display:none}
 .inrow input{flex:1;font:inherit;font-size:16px;font-family:ui-monospace,Consolas,monospace;background:#0b1020;color:#ffe27a;border:1.5px solid #3a4a75;border-radius:8px;padding:8px 10px}
 .inrow span{color:#8fa3c8;font-size:13px}
+.inrow .inbtn{flex:0 0 auto;border:0;border-radius:10px;background:#059669;color:#fff;font-weight:900;font-size:14px;padding:11px 14px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.inhint{padding:7px 11px 0;background:#101a33;color:#fde68a;font-size:12.5px;font-weight:800;direction:rtl;text-align:right}
+.inhint[hidden]{display:none}
+.keys button{touch-action:manipulation}
 .hint{font-size:13px;color:#a12020;margin-top:2px;direction:ltr;unicode-bidi:isolate}
 .ed textarea{tab-size:4}
 </style>
@@ -930,7 +934,7 @@ function insertAt(ed, txt){
 }
 
 function setupTask(task, i){
-  const ed = $('#ed'+i), out = $('#out'+i), con = $('#con'+i), row = $('#row'+i), inp = $('#inp'+i);
+  const ed = $('#ed'+i), out = $('#out'+i), con = $('#con'+i), row = $('#row'+i), inp = $('#inp'+i), hint = $('#hint'+i), inb = $('#inb'+i);
   const runB = $('#run'+i), stopB = $('#stop'+i), clrB = $('#clr'+i);
   ed.value = task.starter;
   let pending = null, interp = null;
@@ -948,22 +952,23 @@ function setupTask(task, i){
     out.textContent = ''; runB.disabled = true; stopB.disabled = false; interp = null;
     const res = await PyI.runProgram(ed.value, {
       write: (t) => write(t),
-      input: (prompt) => new Promise((resolve, reject) => { write(prompt); row.hidden = false; inp.value = ''; inp.focus(); pending = { resolve, reject }; }),
+      input: (prompt) => new Promise((resolve, reject) => { write(prompt); row.hidden = false; if (hint) hint.hidden = false; inp.value = ''; inp.focus(); setTimeout(() => row.scrollIntoView({block:'center', behavior:'smooth'}), 250); pending = { resolve, reject }; }),
       onReady: it => { interp = it; }
     });
-    row.hidden = true; pending = null;
+    row.hidden = true; if (hint) hint.hidden = true; pending = null;
     if (interp && interp.aborted) write('\n--- stopped ---\n', 'csys');
     else if (!res.ok) write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr');
     else write('\n--- finished ---\n', 'csys');
     runB.disabled = false; stopB.disabled = true;
   }
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && pending){ e.preventDefault(); const v = inp.value; write(v + '\n', 'cin'); row.hidden = true; const p = pending; pending = null; p.resolve(v); }
-  });
+  const submitInput = () => { if (!pending) return; const v = inp.value; write(v + '\n', 'cin'); row.hidden = true; if (hint) hint.hidden = true; const p = pending; pending = null; p.resolve(v); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); submitInput(); } });
+  if (inb) inb.addEventListener('click', submitInput);
   runB.onclick = runIt;
-  stopB.onclick = () => { if (interp) interp.aborted = true; if (pending){ const p = pending; pending = null; row.hidden = true; p.reject(new Error('stopped')); } };
+  stopB.onclick = () => { if (interp) interp.aborted = true; if (pending){ const p = pending; pending = null; row.hidden = true; if (hint) hint.hidden = true; p.reject(new Error('stopped')); } };
   clrB.onclick = () => { out.textContent = ''; };
-  document.querySelectorAll('#keys'+i+' button').forEach(b => b.addEventListener('click', () => { insertAt(ed, b.dataset.k); ed.focus(); }));
+  document.querySelectorAll('#keys'+i+' button').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { insertAt(ed, b.dataset.k); ed.focus(); }); });
+  ed.addEventListener('input', () => { const v = ed.value, nv = v.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-'); if (nv !== v){ const a = ed.selectionStart, b2 = ed.selectionEnd; ed.value = nv; ed.setSelectionRange(a, b2); } });
 }
 
 function renderTest(){
@@ -980,6 +985,7 @@ function renderTest(){
       order.map(k => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span>${q.t==='tf' ? esc(opts[k]) : fmt(opts[k])}</span></label>`).join('') + `</div></fieldset>`;
   });
   h += `<h2 class="part">Part B <small>Write Python code &nbsp;•&nbsp; اكتب كود Python</small><span class="pts">${TEST.tasks.reduce((s,t)=>s+t.checks.length,0)} points</span></h2>`;
+  h += '<p class="note" dir="rtl" style="text-align:right">✍️ اكتب الكود في المحرر، ودوس على أزرار الرموز تحت المحرر عشان تتكتب مكان المؤشر، وبعدين دوس <b>Run / تشغيل</b>. ولو البرنامج طلب كلمة، اكتبها في الخانة ودوس «إدخال ⏎».</p>';
   const keys = ['(',')','"',"'",':','=','+','-','*','/','%','<','>','[',']',',','.','#','    '];
   TEST.tasks.forEach((t, i) => {
     h += `<div class="task"><h3>${i+1}. ${fmt(t.en)}</h3><div class="ar">${fmt(t.ar)}</div>
@@ -987,7 +993,7 @@ function renderTest(){
       <div class="work py"><div class="ed"><textarea id="ed${i}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor ${i+1}"></textarea>
         <div class="keys" id="keys${i}">${keys.map(k=>`<button type="button" data-k="${esc(k)}">${k==='    '?'tab':esc(k)}</button>`).join('')}</div>
         <div class="btns"><button type="button" class="run" id="run${i}">&#9654; Run / تشغيل</button><button type="button" class="stop" id="stop${i}" disabled>Stop</button><button type="button" class="clr" id="clr${i}">Clear output</button></div></div>
-        <div class="con" id="con${i}"><div class="bar">Output &bull; ناتج البرنامج</div><pre id="out${i}"></pre><div class="inrow" id="row${i}" hidden><span>input &#8629;</span><input id="inp${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type input and press Enter"></div></div></div></div>`;
+        <div class="con" id="con${i}"><div class="bar">Output &bull; ناتج البرنامج</div><pre id="out${i}"></pre><div class="inhint" id="hint${i}" hidden>اكتب الكلمة ودوس «إدخال ⏎» عشان البرنامج يكمل</div><div class="inrow" id="row${i}" hidden><span>input &#8629;</span><input id="inp${i}" enterkeyhint="go" placeholder="اكتب الكلمة هنا" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="اكتب الكلمة ودوس إدخال"><button type="button" class="inbtn" id="inb${i}">إدخال ⏎ Enter</button></div></div></div></div>`;
   });
   h += `<h2 class="part">Part C <small>Write your answer &nbsp;•&nbsp; أسئلة مقالية</small><span class="pts">checked by your teacher</span></h2>`;
   TEST.essays.forEach((q, i) => {
