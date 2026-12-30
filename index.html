@@ -162,6 +162,74 @@ section{scroll-margin-top:calc(var(--ma-h,164px) + 8px)}
 .ma-levels .l1,.ma-levels .l2,.mau-levels .l1,.mau-levels .l2{font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
 @media(min-width:600px){.ma-prep-n,.mau-prep-n{font-size:12px!important}.ma-levels .l1,.ma-levels .l2,.mau-levels .l1,.mau-levels .l2{font-size:12.5px!important}}
 </style>
+
+<style id="ma-modern-ui">
+/* ma-modern-ui-1: modern realistic platform + 3D block buttons, MA navy/cyan */
+body{background:linear-gradient(180deg,#e8f1fc,#f4f8fd 240px,#eef4fb)!important}
+.panel{border-radius:20px;border:1px solid #cfe0f5;box-shadow:0 14px 34px rgba(7,26,61,.12),0 2px 6px rgba(7,26,61,.06);padding:22px 20px}
+input.t,textarea.e{border-radius:14px;border:1.5px solid #b9cfe9;box-shadow:inset 0 2px 5px rgba(7,26,61,.06);padding:13px 14px}
+input.t:focus,textarea.e:focus{border-color:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.22)}
+button.btn{background:linear-gradient(180deg,#0ea5c6,#0369a1);border-radius:16px;padding:15px 26px;font-size:17px;box-shadow:0 6px 0 #075985,0 14px 24px rgba(3,105,161,.35);transition:transform .08s,box-shadow .08s}
+button.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #075985,0 6px 12px rgba(3,105,161,.3)}
+button.btn[disabled]{background:#9aa8c7;box-shadow:0 6px 0 #7c8cab}
+h2.part{border-left:6px solid #06b6d4;color:#071a3d}
+.opt{border-radius:16px;border:1.5px solid #d3e2f4;box-shadow:0 3px 10px rgba(7,26,61,.06);padding:13px 14px;transition:border-color .15s,background .15s,transform .08s}
+.opt:active{transform:scale(.99)}
+.opt:has(input:checked){border-color:#06b6d4;background:linear-gradient(180deg,#ecfeff,#e0f2fe);box-shadow:0 6px 16px rgba(6,182,212,.22)}
+.task{background:#fff;border:1px solid #d3e2f4;border-radius:20px;padding:18px 16px 20px;margin-top:26px;box-shadow:0 14px 34px rgba(7,26,61,.10)}
+.task h3{color:#071a3d;font-size:19px}
+/* builder = realistic editor window */
+.builder{background:linear-gradient(180deg,#0a2450,#071a3d);border:1px solid #164e63;border-radius:20px;padding:14px;box-shadow:0 18px 38px rgba(4,18,46,.35),inset 0 1px 0 rgba(103,232,249,.25)}
+.build-note{font-size:15.5px;line-height:1.7;margin-bottom:12px}
+.build-area{background:linear-gradient(90deg,#0d1f42 0 40px,#081630 40px);border:1.5px solid #1e3a5f;border-radius:14px;padding:12px 12px 12px 0;min-height:170px;box-shadow:inset 0 3px 14px rgba(0,0,0,.5);line-height:1.9}
+.code-line{display:flex;align-items:flex-start;min-height:38px}
+.code-line .ln{flex:0 0 40px;text-align:center;color:#4d6a96;font-size:13px;font-weight:700;line-height:38px;user-select:none}
+.code-line .lc{flex:1;min-width:0;padding-left:10px;color:#e6edf7;white-space:pre-wrap;overflow-wrap:anywhere}
+.syn-cmd{color:#67e8f9;font-weight:700}.syn-kw{color:#c4b5fd;font-weight:700}.syn-num{color:#fbbf24;font-weight:700}.syn-str{color:#f9a8d4}
+.build-empty{color:#8fb3d9}
+.caret{display:inline-block;width:9px;height:22px;margin-left:4px;vertical-align:-4px;background:#22d3ee;border-radius:2px;animation:maBlink 1s steps(1) infinite}
+@keyframes maBlink{50%{opacity:0}}
+.indent-guide{display:inline-block;width:46px;text-align:center;color:#67e8f9;border-bottom:2px dotted #2b5a7d;margin:2px 3px;font-weight:800}
+/* 3D block buttons */
+.tok{border-radius:12px;padding:9px 15px;font-size:17px;min-height:46px;box-shadow:0 5px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .08s,box-shadow .08s,opacity .15s;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tok:active{transform:translateY(4px) scale(.98);box-shadow:0 1px 0 rgba(0,0,0,.45),0 4px 8px rgba(0,0,0,.3)}
+.tok-cmd{background:linear-gradient(180deg,#38bdf8,#0369a1)}
+.tok-kw{background:linear-gradient(180deg,#a78bfa,#6d28d9)}
+.tok-var{background:linear-gradient(180deg,#2dd4bf,#0f766e)}
+.tok-num{background:linear-gradient(180deg,#fbbf24,#b45309)}
+.tok-str{background:linear-gradient(180deg,#f472b6,#be185d)}
+.tok-sym{background:linear-gradient(180deg,#94a3b8,#475569)}
+.tok-indent{background:linear-gradient(180deg,#67e8f9,#0e7490)}
+.bank{gap:9px;margin-top:14px}
+.bank .tok{padding:10px 16px}
+.bank .tok[disabled]{opacity:.22;box-shadow:none;transform:translateY(3px)}
+.tok.placed{min-height:36px;padding:5px 12px;font-size:16px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+@keyframes tokPop{0%{transform:scale(.6) translateY(10px);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:tokPop .28s ease-out}
+.blank{min-height:40px;border-radius:12px;border:2px dashed #f59e0b;background:linear-gradient(180deg,#334155,#1e293b);box-shadow:inset 0 2px 8px rgba(0,0,0,.5);padding:6px 14px;transition:all .15s}
+.blank.sel{border-color:#22c55e;background:linear-gradient(180deg,#166534,#14532d);box-shadow:0 0 0 4px rgba(34,197,94,.3)}
+.blank.filled{border-style:solid;border-color:#22d3ee;color:#fff}
+.build-btns{gap:10px;margin-top:14px}
+.build-btns button{border-radius:14px;padding:13px 18px;font-size:15.5px;background:linear-gradient(180deg,#33507e,#1c3358);box-shadow:0 5px 0 #0b1d3a,0 10px 18px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+.build-btns button:active{transform:translateY(4px);box-shadow:0 1px 0 #0b1d3a}
+/* run / output terminal */
+.btns{gap:10px;margin-top:14px}
+.btns button{border-radius:14px;padding:13px 20px;font-size:16px;transition:transform .08s,box-shadow .08s}
+.btns .run{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 6px 0 #065f46,0 14px 24px rgba(5,150,105,.35)}
+.btns .stop{background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:0 6px 0 #991b1b}
+.btns .clr{background:linear-gradient(180deg,#f1f5f9,#cbd5e1);box-shadow:0 6px 0 #94a3b8}
+.btns button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btns button[disabled]{opacity:.45;box-shadow:none;transform:none}
+.con{border-radius:18px;border:1px solid #164e63;box-shadow:0 18px 38px rgba(4,18,46,.30);background:#050d1f}
+.con .bar{background:linear-gradient(180deg,#12305e,#0a2450);color:#a5f3fc;font-size:13px;font-weight:700;padding:10px 14px}
+.con .bar::before{content:"● ● ●";color:#f87171;letter-spacing:3px;margin-right:10px;font-size:10px}
+.con pre{color:#86efac;font-size:16px}
+.inrow .inbtn{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 4px 0 #065f46;border-radius:12px;padding:12px 16px}
+.inrow .inbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #065f46}
+.score .big{color:#071a3d}
+.badge{background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 4px 12px rgba(245,158,11,.4)}
+@media(max-width:760px){.task{padding:16px 12px 18px}.builder{padding:12px}.bank .tok{padding:10px 14px;font-size:16.5px}}
+</style>
 </head>
 <body>
 <div id="maHeader" data-ma-header="unified-compact-v1" style="position:fixed;top:0;left:0;right:0;z-index:1000;margin:0">
@@ -962,9 +1030,13 @@ const BLOCK_TASKS = {
   2: { kind:'fill',
        note:'🧩 كمّل الفراغين بالدوس على علامة المقارنة الصح، وفيه علامات زيادة مش هتحتاجها.',
        segments:['a = int(input())\nb = int(input())\nif a ',' b:\n    print(a)\nelif a ',' b:\n    print(b)\nelse:\n    print("The two numbers are equal")'],
-       tokens:['==','>','<=','<','>=','!='] }
+       tokens:['==','>','<=','<','>=','!='] },
+  3: { kind:'full',
+       note:'🧩 ركّب كود الحلقة بالدوس على القطع بالترتيب. قطعة «⇥ مسافة بادئة» بتحط المسافة اللي جوه الحلقة، وقطعة «⏎ سطر جديد» بتنزلك سطر جديد، وفيه قطع زيادة مش هتحتاجها.',
+       tokens:['for','total','while','0','in','range','i','=','input','(','1',',','11',')',':','⏎','total','⇥','=','10','total','+','-','i','⏎','print','==','(','total',')','⏎','i'] }
 };
 function tokClass(t){
+  if (t==='⇥') return 'tok-indent';
   if (['print','input','int','str','float','len','range'].includes(t)) return 'tok-cmd';
   if (['if','elif','else','for','while','in'].includes(t)) return 'tok-kw';
   if (/^\d+$/.test(t)) return 'tok-num';
@@ -976,7 +1048,7 @@ function builderHtml(i){
   const b = BLOCK_TASKS[i];
   return `<div class="builder"><p class="build-note">${b.note}</p>
     <div class="build-area" id="build${i}" aria-label="Your assembled code"></div>
-    <div class="bank" id="bank${i}">${b.tokens.map((t,k)=>`<button type="button" class="tok ${tokClass(t)}" data-tok="${k}">${t==='⏎'?'⏎ سطر جديد':esc(t)}</button>`).join('')}</div>
+    <div class="bank" id="bank${i}">${b.tokens.map((t,k)=>`<button type="button" class="tok ${tokClass(t)}" data-tok="${k}">${t==='⏎'?'⏎ سطر جديد':t==='⇥'?'⇥ مسافة بادئة':esc(t)}</button>`).join('')}</div>
     <div class="build-btns"><button type="button" id="undo${i}">↩ مسح آخر قطعة</button><button type="button" id="resetb${i}">إعادة من الأول</button></div>
     <textarea id="ed${i}" hidden aria-hidden="true"></textarea></div>`;
 }
@@ -987,7 +1059,7 @@ function setupBuilder(task, i, ed){
   let blanks = cfg.kind==='fill' ? cfg.segments.slice(1).map(()=>null) : [];
   let selected = 0, history = [];
   function codeText(){
-    if (cfg.kind==='full') return chosen.map(x=>x.t==='⏎'?'\n':x.t).join(' ').replace(/ *\n */g,'\n');
+    if (cfg.kind==='full') return chosen.map(x=>x.t==='⏎'?'\n':x.t==='⇥'?'    ':x.t+' ').join('').replace(/ +\n/g,'\n').trimEnd();
     let out = cfg.segments[0];
     blanks.forEach((v,k)=>{ out += (v?v.t:'____') + cfg.segments[k+1]; });
     return out;
@@ -998,16 +1070,30 @@ function setupBuilder(task, i, ed){
       const used = cfg.kind==='full' ? chosen.some(x=>x.k===k) : blanks.some(v=>v&&v.k===k);
       btn.disabled = used;
     });
+    const linesHtml = h => h.split('\n').map((ln,n)=>`<div class="code-line"><span class="ln">${n+1}</span><span class="lc">${ln||' '}</span></div>`).join('');
+    const hi = t => esc(t)
+      .replace(/(&quot;[^&]*?&quot;)/g,'<span class="syn-str">$1</span>')
+      .replace(/\b(print|input|int|str|float|len|range)\b/g,'<span class="syn-cmd">$1</span>')
+      .replace(/\b(if|elif|else|for|while|in)\b/g,'<span class="syn-kw">$1</span>')
+      .replace(/\b(\d+)\b/g,'<span class="syn-num">$1</span>');
     if (cfg.kind==='full'){
-      area.innerHTML = chosen.length
-        ? chosen.map(x=>x.t==='⏎'?'<br>':`<span class="tok ${tokClass(x.t)}">${esc(x.t)}</span>`).join('')
-        : '<span class="build-empty">دوس على القطع تحت عشان الكود يتركب هنا…</span>';
+      if (!chosen.length){
+        area.innerHTML = linesHtml('<span class="build-empty">دوس على القطع تحت عشان الكود يتركب هنا…</span>');
+      } else {
+        const parts = chosen.map((x,idx)=>{
+          const pop = idx===chosen.length-1 ? ' pop' : '';
+          if (x.t==='⏎') return '\n';
+          if (x.t==='⇥') return `<span class="indent-guide${pop}" title="مسافة بادئة">⇥</span>`;
+          return `<span class="tok placed ${tokClass(x.t)}${pop}">${esc(x.t)}</span>`;
+        }).join('');
+        area.innerHTML = linesHtml(parts + '<span class="caret"></span>');
+      }
     } else {
-      let h = esc(cfg.segments[0]);
+      let h = hi(cfg.segments[0]);
       blanks.forEach((v,k)=>{
-        h += `<button type="button" class="blank${k===selected?' sel':''}${v?' filled':''}" data-blank="${k}">${v?esc(v.t):'____'}</button>` + esc(cfg.segments[k+1]);
+        h += `<button type="button" class="blank${k===selected?' sel':''}${v?' filled':''}" data-blank="${k}">${v?esc(v.t):'____'}</button>` + hi(cfg.segments[k+1]);
       });
-      area.innerHTML = h;
+      area.innerHTML = linesHtml(h);
       area.querySelectorAll('.blank').forEach(btn=>btn.onclick=()=>{
         const k = Number(btn.dataset.blank);
         if (blanks[k]){ history.push({k, prev:blanks[k]}); blanks[k]=null; }
@@ -1088,7 +1174,7 @@ function renderTest(){
       order.map(k => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span>${q.t==='tf' ? esc(opts[k]) : fmt(opts[k])}</span></label>`).join('') + `</div></fieldset>`;
   });
   h += `<h2 class="part">Part B <small>Build Python code &nbsp;•&nbsp; ركّب كود Python من القطع</small><span class="pts">${TEST.tasks.reduce((s,t)=>s+t.checks.length,0)} points</span></h2>`;
-  h += '<p class="note" dir="rtl" style="text-align:right">🧩 أول 3 مهام هتركّب الكود بالدوس على قطع جاهزة، وآخر مهمة كتابة حرة في المحرر. بعد ما تخلص دوس <b>Run / تشغيل</b>، ولو البرنامج طلب رقم أو كلمة اكتبها في الخانة ودوس «إدخال ⏎». الغلط اللي تصلّحه أثناء الحل ما بينقصش درجتك، الدرجة على الكود النهائي.</p>';
+  h += '<p class="note" dir="rtl" style="text-align:right">🧩 المهام الأربع كلها هتركّب الكود بالدوس على قطع جاهزة، من غير كتابة من الكيبورد. بعد ما تخلص دوس <b>Run / تشغيل</b>، ولو البرنامج طلب رقم أو كلمة اكتبها في الخانة ودوس «إدخال ⏎». الغلط اللي تصلّحه أثناء الحل ما بينقصش درجتك، الدرجة على الكود النهائي.</p>';
   const keys = ['(',')','"',"'",':','=','+','-','*','/','%','<','>','[',']',',','.','#','    '];
   TEST.tasks.forEach((t, i) => {
     h += `<div class="task"><h3>${i+1}. ${fmt(t.en)}</h3><div class="ar">${fmt(t.ar)}</div>
