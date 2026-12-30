@@ -48,6 +48,22 @@ h2.part .pts{margin-left:auto;font-size:14px;color:var(--muted);font-weight:600}
 .keys{display:flex;flex-wrap:wrap;gap:6px;background:#1c2740;padding:8px;border-radius:0 0 10px 10px}
 .keys button{font-family:ui-monospace,Consolas,monospace;font-size:17px;min-width:40px;height:38px;border:0;border-radius:8px;background:#2b3a5e;color:#fff;cursor:pointer}
 .keys button:active{background:var(--blue)}
+.builder{background:var(--code-bg);border-radius:10px;padding:12px;direction:ltr;text-align:left}
+.build-note{direction:rtl;text-align:right;color:#fff;font-weight:700;margin:0 0 10px;font-size:15px}
+.build-area{min-height:150px;background:#0b1220;border:1.5px dashed #3a4a75;border-radius:10px;padding:12px;color:#e6edf7;font-family:ui-monospace,Consolas,monospace;font-size:16px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.build-empty{color:#93a4c4;font-family:inherit}
+.tok{display:inline-block;margin:2px;padding:3px 10px;border:0;border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:700;cursor:pointer;color:#fff;touch-action:manipulation}
+.tok:active{transform:scale(.96)}
+.tok-cmd{background:#2457ff}.tok-kw{background:#7c3aed}.tok-var{background:#0e7490}.tok-num{background:#d97706}.tok-str{background:#be185d}.tok-sym{background:#475569}
+.bank{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.bank .tok{padding:8px 13px}
+.bank .tok[disabled]{opacity:.25;cursor:default;transform:none}
+.blank{display:inline-block;min-width:58px;min-height:30px;margin:2px;padding:2px 10px;border:2px dashed #f59e0b;border-radius:8px;background:#1e293b;color:#fde68a;font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:800;cursor:pointer;vertical-align:middle}
+.blank.sel{border-color:#22c55e;background:#14532d;color:#fff}
+.blank.filled{border-style:solid}
+.build-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.build-btns button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px 14px;background:#2b3a5e;color:#fff;cursor:pointer}
+.build-btns button:active{background:var(--blue)}
 .browser{border:1.5px solid #aab7d2;border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:300px}
 .browser .bar{background:#e5eaf4;padding:8px 10px;display:flex;gap:6px;align-items:center}
 .browser .bar i{width:10px;height:10px;border-radius:50%;background:#ff6b6b}
@@ -185,8 +201,8 @@ const TEST = {
   short: 'Prep 3 Python',
   title: 'Computational Thinking and Python: Test',
   titleAr: 'اختبار: التفكير الحاسوبي وبرمجة Python',
-  intro: 'This test has 3 parts: questions, writing Python code, and short essay answers. Write your code, press Run, and check the output.',
-  introAr: 'الاختبار فيه 3 أجزاء: أسئلة، وكتابة كود Python، وأسئلة مقالية قصيرة. اكتب الكود واضغط Run وراجع الناتج.',
+  intro: 'This test has 3 parts: questions, building Python code from blocks, and short essay answers. Build your code, press Run, and check the output.',
+  introAr: 'الاختبار فيه 3 أجزاء: أسئلة، وتركيب كود Python من قطع، وأسئلة مقالية قصيرة. ركّب الكود واضغط Run وراجع الناتج.',
   questions: [
     { t:'mcq', en:'Breaking a large problem into smaller parts is called:', ar:'تقسيم المشكلة الكبيرة إلى أجزاء صغيرة يسمى:', o:['Decomposition','Abstraction','Algorithm design'], a:0 },
     { t:'mcq', en:'Focusing on important information and ignoring unnecessary details is called:', ar:'التركيز على المعلومات المهمة وترك التفاصيل غير الضرورية يسمى:', o:['Pattern recognition','Abstraction','Decomposition'], a:1 },
@@ -908,7 +924,7 @@ function renderStart(){
       <input class="t" id="num" inputmode="numeric" autocomplete="off" placeholder="اكتب رقم الطالب"></label>
     <div class="err" id="er"></div>
     <button class="btn" id="go">Start the test &nbsp;•&nbsp; ابدأ الاختبار</button>
-    <p class="note">You will write Python code, run it, and see the output right away. Your score appears at the end.<br><span dir="rtl" style="display:block;text-align:right">هتكتب كود Python وتشغّله وتشوف الناتج قدامك على طول، ودرجتك بتظهر في الآخر.</span></p>
+    <p class="note">You will build Python code from blocks, run it, and see the output right away. Your score appears at the end.<br><span dir="rtl" style="display:block;text-align:right">هتركّب كود Python من قطع جاهزة وتشغّله وتشوف الناتج قدامك على طول، ودرجتك بتظهر في الآخر.</span></p>
     ${CONFIG.FORM_URL ? '' : '<div class="testmode">Test mode: results are not sent yet (Google Form is not connected).</div>'}
   </div>`;
   $('#go').onclick = async () => {
@@ -933,10 +949,97 @@ function insertAt(ed, txt){
   ed.dispatchEvent(new Event('input'));
 }
 
+
+/* ---------- code blocks (tap to build) ---------- */
+const BLOCK_TASKS = {
+  0: { kind:'full',
+       note:'🧩 ركّب الكود بالدوس على القطع بالترتيب. قطعة «⏎ سطر جديد» بتنزلك سطر جديد، وفيه قطع زيادة مش هتحتاجها.',
+       tokens:['print','b','int','(','a','input','=','⏎','+','str','(','b','input','=','a','-','int','(','(',')','a',')','(','⏎',')',')',')',')'] },
+  1: { kind:'fill',
+       note:'🧩 كمّل الفراغات بالدوس على القطعة الصح. دوس على الفراغ الأول وبعدين اختار القطعة، وفيه قطع زيادة مش هتحتاجها.',
+       segments:['n = int(input())\n',' n ',' 2 ',' 0:\n    print("Even")\n',':\n    print("Odd")'],
+       tokens:['while','%','else','!=','if','/','==','elif'] },
+  2: { kind:'fill',
+       note:'🧩 كمّل الفراغين بالدوس على علامة المقارنة الصح، وفيه علامات زيادة مش هتحتاجها.',
+       segments:['a = int(input())\nb = int(input())\nif a ',' b:\n    print(a)\nelif a ',' b:\n    print(b)\nelse:\n    print("The two numbers are equal")'],
+       tokens:['==','>','<=','<','>=','!='] }
+};
+function tokClass(t){
+  if (['print','input','int','str','float','len','range'].includes(t)) return 'tok-cmd';
+  if (['if','elif','else','for','while','in'].includes(t)) return 'tok-kw';
+  if (/^\d+$/.test(t)) return 'tok-num';
+  if (/^".*"$/.test(t)) return 'tok-str';
+  if (/^[A-Za-z_]\w*$/.test(t)) return 'tok-var';
+  return 'tok-sym';
+}
+function builderHtml(i){
+  const b = BLOCK_TASKS[i];
+  return `<div class="builder"><p class="build-note">${b.note}</p>
+    <div class="build-area" id="build${i}" aria-label="Your assembled code"></div>
+    <div class="bank" id="bank${i}">${b.tokens.map((t,k)=>`<button type="button" class="tok ${tokClass(t)}" data-tok="${k}">${t==='⏎'?'⏎ سطر جديد':esc(t)}</button>`).join('')}</div>
+    <div class="build-btns"><button type="button" id="undo${i}">↩ مسح آخر قطعة</button><button type="button" id="resetb${i}">إعادة من الأول</button></div>
+    <textarea id="ed${i}" hidden aria-hidden="true"></textarea></div>`;
+}
+function setupBuilder(task, i, ed){
+  const cfg = BLOCK_TASKS[i], area = $('#build'+i);
+  const bankBtns = Array.from(document.querySelectorAll('#bank'+i+' .tok'));
+  let chosen = [];                       // full: [{t,k}]
+  let blanks = cfg.kind==='fill' ? cfg.segments.slice(1).map(()=>null) : [];
+  let selected = 0, history = [];
+  function codeText(){
+    if (cfg.kind==='full') return chosen.map(x=>x.t==='⏎'?'\n':x.t).join(' ').replace(/ *\n */g,'\n');
+    let out = cfg.segments[0];
+    blanks.forEach((v,k)=>{ out += (v?v.t:'____') + cfg.segments[k+1]; });
+    return out;
+  }
+  function render(){
+    ed.value = task.starter + codeText() + '\n';
+    bankBtns.forEach((btn,k)=>{
+      const used = cfg.kind==='full' ? chosen.some(x=>x.k===k) : blanks.some(v=>v&&v.k===k);
+      btn.disabled = used;
+    });
+    if (cfg.kind==='full'){
+      area.innerHTML = chosen.length
+        ? chosen.map(x=>x.t==='⏎'?'<br>':`<span class="tok ${tokClass(x.t)}">${esc(x.t)}</span>`).join('')
+        : '<span class="build-empty">دوس على القطع تحت عشان الكود يتركب هنا…</span>';
+    } else {
+      let h = esc(cfg.segments[0]);
+      blanks.forEach((v,k)=>{
+        h += `<button type="button" class="blank${k===selected?' sel':''}${v?' filled':''}" data-blank="${k}">${v?esc(v.t):'____'}</button>` + esc(cfg.segments[k+1]);
+      });
+      area.innerHTML = h;
+      area.querySelectorAll('.blank').forEach(btn=>btn.onclick=()=>{
+        const k = Number(btn.dataset.blank);
+        if (blanks[k]){ history.push({k, prev:blanks[k]}); blanks[k]=null; }
+        selected = k; render();
+      });
+    }
+  }
+  bankBtns.forEach((btn,k)=>btn.onclick=()=>{
+    const t = cfg.tokens[k];
+    if (cfg.kind==='full'){ chosen.push({t,k}); history.push({full:true}); }
+    else {
+      let target = blanks[selected] ? blanks.findIndex(v=>!v) : selected;
+      if (target < 0) return;
+      history.push({k:target, prev:blanks[target]});
+      blanks[target] = {t,k};
+      const next = blanks.findIndex(v=>!v); if (next>=0) selected = next;
+    }
+    render();
+  });
+  $('#undo'+i).onclick = ()=>{
+    const last = history.pop(); if (!last) return;
+    if (last.full) chosen.pop(); else { blanks[last.k] = last.prev; selected = last.k; }
+    render();
+  };
+  $('#resetb'+i).onclick = ()=>{ chosen=[]; blanks=blanks.map(()=>null); selected=0; history=[]; render(); };
+  render();
+}
+
 function setupTask(task, i){
   const ed = $('#ed'+i), out = $('#out'+i), con = $('#con'+i), row = $('#row'+i), inp = $('#inp'+i), hint = $('#hint'+i), inb = $('#inb'+i);
   const runB = $('#run'+i), stopB = $('#stop'+i), clrB = $('#clr'+i);
-  ed.value = task.starter;
+  if (BLOCK_TASKS[i]) setupBuilder(task, i, ed); else ed.value = task.starter;
   let pending = null, interp = null;
   const write = (text, cls) => { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = text; out.appendChild(sp); con.scrollTop = con.scrollHeight; };
   ed.addEventListener('keydown', e => {
@@ -984,14 +1087,14 @@ function renderTest(){
     h += `<fieldset class="q"><legend>${i+1}. ${fmt(q.en)}</legend><div class="ar">${fmt(q.ar)}</div><div class="opts">` +
       order.map(k => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span>${q.t==='tf' ? esc(opts[k]) : fmt(opts[k])}</span></label>`).join('') + `</div></fieldset>`;
   });
-  h += `<h2 class="part">Part B <small>Write Python code &nbsp;•&nbsp; اكتب كود Python</small><span class="pts">${TEST.tasks.reduce((s,t)=>s+t.checks.length,0)} points</span></h2>`;
-  h += '<p class="note" dir="rtl" style="text-align:right">✍️ اكتب الكود في المحرر، ودوس على أزرار الرموز تحت المحرر عشان تتكتب مكان المؤشر، وبعدين دوس <b>Run / تشغيل</b>. ولو البرنامج طلب كلمة، اكتبها في الخانة ودوس «إدخال ⏎».</p>';
+  h += `<h2 class="part">Part B <small>Build Python code &nbsp;•&nbsp; ركّب كود Python من القطع</small><span class="pts">${TEST.tasks.reduce((s,t)=>s+t.checks.length,0)} points</span></h2>`;
+  h += '<p class="note" dir="rtl" style="text-align:right">🧩 أول 3 مهام هتركّب الكود بالدوس على قطع جاهزة، وآخر مهمة كتابة حرة في المحرر. بعد ما تخلص دوس <b>Run / تشغيل</b>، ولو البرنامج طلب رقم أو كلمة اكتبها في الخانة ودوس «إدخال ⏎». الغلط اللي تصلّحه أثناء الحل ما بينقصش درجتك، الدرجة على الكود النهائي.</p>';
   const keys = ['(',')','"',"'",':','=','+','-','*','/','%','<','>','[',']',',','.','#','    '];
   TEST.tasks.forEach((t, i) => {
     h += `<div class="task"><h3>${i+1}. ${fmt(t.en)}</h3><div class="ar">${fmt(t.ar)}</div>
       <ul>${t.steps.map(s => `<li>${fmt(s.en)}<div class="ar">${fmt(s.ar)}</div></li>`).join('')}</ul>
-      <div class="work py"><div class="ed"><textarea id="ed${i}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor ${i+1}"></textarea>
-        <div class="keys" id="keys${i}">${keys.map(k=>`<button type="button" data-k="${esc(k)}">${k==='    '?'tab':esc(k)}</button>`).join('')}</div>
+      <div class="work py"><div class="ed">${BLOCK_TASKS[i] ? builderHtml(i) : `<textarea id="ed${i}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor ${i+1}"></textarea>
+        <div class="keys" id="keys${i}">${keys.map(k=>`<button type="button" data-k="${esc(k)}">${k==='    '?'tab':esc(k)}</button>`).join('')}</div>`}
         <div class="btns"><button type="button" class="run" id="run${i}">&#9654; Run / تشغيل</button><button type="button" class="stop" id="stop${i}" disabled>Stop</button><button type="button" class="clr" id="clr${i}">Clear output</button></div></div>
         <div class="con" id="con${i}"><div class="bar">Output &bull; ناتج البرنامج</div><pre id="out${i}"></pre><div class="inhint" id="hint${i}" hidden>اكتب الكلمة ودوس «إدخال ⏎» عشان البرنامج يكمل</div><div class="inrow" id="row${i}" hidden><span>input &#8629;</span><input id="inp${i}" enterkeyhint="go" placeholder="اكتب الكلمة هنا" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="اكتب الكلمة ودوس إدخال"><button type="button" class="inbtn" id="inb${i}">إدخال ⏎ Enter</button></div></div></div></div>`;
   });
