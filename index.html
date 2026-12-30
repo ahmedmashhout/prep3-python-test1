@@ -1003,7 +1003,9 @@ $('#ttlAr').textContent = TEST.titleAr;
 
 function renderStart(){
   app.innerHTML = `
-  <div class="panel">
+  <div class="panel g5-login">
+    <div class="g5-head"><div><h2>Student Information</h2><div class="ar">بيانات الطالب (مطلوبة لتسجيل الدرجة)</div></div><span class="g5-total">Total: ${TEST.questions.length + TEST.tasks.reduce((s,x)=>s+x.checks.length,0)} Marks</span></div>
+    <div class="g5-marks"><div>Questions<b>${TEST.questions.length} Marks</b></div><div>Python Tasks<b>${TEST.tasks.reduce((s,x)=>s+x.checks.length,0)} Marks</b></div><div>Essay<b>Teacher</b></div></div>
     <p style="margin:0">${fmt(TEST.intro)}</p>
     <div class="ar">${fmt(TEST.introAr)}</div>
     <label class="f">Your full name <span class="ar">اسمك بالكامل</span>
@@ -1158,16 +1160,17 @@ function setupTask(task, i){
     }
   });
   async function runIt(){
-    out.textContent = ''; runB.disabled = true; stopB.disabled = false; interp = null;
+    out.textContent = ''; runB.disabled = true; stopB.disabled = false; interp = null; con.dataset.state = 'run'; write('$ python main.py\n', 'cprompt');
     const res = await PyI.runProgram(ed.value, {
       write: (t) => write(t),
       input: (prompt) => new Promise((resolve, reject) => { write(prompt); row.hidden = false; if (hint) hint.hidden = false; inp.value = ''; inp.focus(); setTimeout(() => row.scrollIntoView({block:'center', behavior:'smooth'}), 250); pending = { resolve, reject }; }),
       onReady: it => { interp = it; }
     });
     row.hidden = true; if (hint) hint.hidden = true; pending = null;
-    if (interp && interp.aborted) write('\n--- stopped ---\n', 'csys');
-    else if (!res.ok) write('\n' + res.error.type + ': ' + res.error.msg + (res.error.line ? '  (line ' + res.error.line + ')' : '') + '\n', 'cerr');
-    else write('\n--- finished ---\n', 'csys');
+    con.dataset.state = interp && interp.aborted ? 'stop' : res.ok ? 'ok' : 'err';
+    if (interp && interp.aborted) write('\nKeyboardInterrupt\n\nProcess finished with exit code 130\n', 'csys');
+    else if (!res.ok) write('\nTraceback (most recent call last):\n' + (res.error.line ? '  File "main.py", line ' + res.error.line + '\n' : '') + res.error.type + ': ' + res.error.msg + '\n\nProcess finished with exit code 1\n', 'cerr');
+    else write('\nProcess finished with exit code 0\n', 'csys');
     runB.disabled = false; stopB.disabled = true;
   }
   const submitInput = () => { if (!pending) return; const v = inp.value; write(v + '\n', 'cin'); row.hidden = true; if (hint) hint.hidden = true; const p = pending; pending = null; p.resolve(v); };
@@ -1175,7 +1178,7 @@ function setupTask(task, i){
   if (inb) inb.addEventListener('click', submitInput);
   runB.onclick = runIt;
   stopB.onclick = () => { if (interp) interp.aborted = true; if (pending){ const p = pending; pending = null; row.hidden = true; if (hint) hint.hidden = true; p.reject(new Error('stopped')); } };
-  clrB.onclick = () => { out.textContent = ''; };
+  clrB.onclick = () => { out.textContent = ''; delete con.dataset.state; };
   document.querySelectorAll('#keys'+i+' button').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { insertAt(ed, b.dataset.k); ed.focus(); }); });
   ed.addEventListener('input', () => { const v = ed.value, nv = v.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-'); if (nv !== v){ const a = ed.selectionStart, b2 = ed.selectionEnd; ed.value = nv; ed.setSelectionRange(a, b2); } });
 }
@@ -1331,5 +1334,120 @@ renderStart();
  document.addEventListener('input',sync);document.addEventListener('change',sync);
 })();
 </script>
+<style id="ide-ui">
+#app .builder{background:#1e1e1e;border:1px solid #3c3c3c;border-radius:12px;box-shadow:0 14px 32px #0f172a33}
+#app .builder::before{content:"main.py";display:block;direction:ltr;padding:9px 16px;background:#252526 radial-gradient(circle,#ff5f57 5px,transparent 6px) right 44px center/12px 12px no-repeat;color:#fff;font:600 13px Consolas,monospace;border-top:2px solid #3776ab}
+#app .build-note{background:#263238;color:#e3edf3;font-size:14px;font-weight:600}
+#app .build-area{background:#1e1e1e;font-family:'JetBrains Mono',Consolas,monospace}
+#app .code-line .ln{color:#858585;font-weight:400;border-right:1px solid #333}
+#app .code-line:has(.caret){background:#2a2d2e}
+#app .lc{color:#d4d4d4}
+#app .syn-cmd{color:#dcdcaa}#app .syn-kw{color:#c586c0}#app .syn-num{color:#b5cea8}#app .syn-str{color:#ce9178}
+#app .bank{margin:0;padding:12px;background:#252526;direction:ltr}
+#app .tok{background:#3a3d41;color:#d4d4d4;border:1px solid #55595e;border-radius:8px;box-shadow:0 3px 0 #111;font-family:'JetBrains Mono',Consolas,monospace}
+#app .tok-cmd{color:#dcdcaa}#app .tok-kw{color:#d9a0d3}#app .tok-num{color:#b5cea8}#app .tok-str{color:#e6a98f}#app .tok-var{color:#9cdcfe}
+#app .tok.placed{box-shadow:none;background:#2d2d30;border-color:#45494e}
+#app .tok:active:not([disabled]),#app .btns button:active:not([disabled]),#app .build-btns button:active{transform:translateY(3px);box-shadow:none}
+#app .blank{border-color:#569cd6;background:#264f7833;color:#fff}
+#app .blank.sel{background:#264f78;box-shadow:0 0 0 3px #569cd666}
+#app .build-btns{background:#252526;padding:0 12px 12px}
+#app .build-btns button{background:#333;color:#eee;border:1px solid #4a4a4a;box-shadow:0 3px 0 #111}
+#app .btns button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:9px;border:1px solid #0002;box-shadow:0 3px 0 #0004;transition:filter .15s,transform .08s}
+#app .btns button:hover:not([disabled]){filter:brightness(1.1)}
+#app .btns .run{flex:1;background:#2ea043;color:#fff}
+#app .btns .stop{background:#d73a49;color:#fff}
+#app .btns .clr{background:#e9ecef;color:#24292f}
+#app .btns button[disabled]{opacity:.4;box-shadow:none}
+#app .con{background:#0c0c0c;border:1px solid #333;border-radius:12px;box-shadow:0 14px 32px #0f172a33;direction:ltr;text-align:left}
+#app .con .bar{background:#202020;color:#eee;font:600 13px Consolas,monospace;display:flex;justify-content:space-between;gap:8px}
+#app .con .bar::after{content:"● Ready";color:#999}
+#app .con[data-state=run] .bar::after{content:"● Running…";color:#f0c000}
+#app .con[data-state=ok] .bar::after{content:"● Done";color:#3fb950}
+#app .con[data-state=err] .bar::after{content:"● Error";color:#ff7b72}
+#app .con[data-state=stop] .bar::after{content:"● Stopped";color:#ffa657}
+#app .con pre{color:#e6e6e6}
+#app .con .cprompt{color:#3fb950}#app .con .csys{color:#8b949e}#app .con .cerr{color:#ff7b72}#app .con .cin{color:#79c0ff}
+#app .inrow,#app .inhint{background:#0c0c0c}
+#app .inrow input{background:#161616;color:#79c0ff;border-color:#3776ab;caret-color:#fff}
+#app button:focus-visible{outline:3px solid #58a6ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#app *{transition:none!important;animation:none!important}}
+</style>
+<script id="ide-keys">
+document.addEventListener('keydown', e => {
+  if (!(e.key === 'F5' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey)))) return;
+  if (!document.querySelector('.work.py')) return;
+  e.preventDefault(); e.stopPropagation();
+  const mid = innerHeight / 2;
+  const dist = w => { const r = w.getBoundingClientRect(); return r.top > mid ? r.top - mid : r.bottom < mid ? mid - r.bottom : 0; };
+  const w = [...document.querySelectorAll('.work.py')].sort((a, b) => dist(a) - dist(b))[0];
+  const run = w.querySelector('.run'); if (!run.disabled) run.click();
+}, true);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="g5-match">
+body{font-family:Inter,Cairo,sans-serif!important}
+.ar,[dir=rtl]{font-family:Cairo,Tahoma,sans-serif}
+#maHeader{background:#0f172af2!important;border-bottom:1px solid #10b9814d!important}
+#maHeader .ma-prep{background:#1e293be6!important;border-color:#334155!important}
+#maHeader .ma-prep-n{color:#34d399!important}
+#maHeader .ma-chip{background:#10b98133!important;color:#6ee7b7!important;border-color:#34d3994d!important}
+#maHeader .ma-prog{background:#020617cc!important;border-top:1px solid #1e293b!important}
+#maHeader .ma-track{background:#1e293b!important}
+#maProgFill{background:linear-gradient(90deg,#10b981,#2dd4bf)!important}
+#maProgCnt{color:#34d399!important}
+#app .panel,#app .q,#app .task{border:1px solid #e2e8f0!important;border-radius:24px!important}
+#app .g5-login{overflow:hidden;padding-top:0!important}
+.g5-head{margin:0 -24px 18px;padding:16px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#0f172a,#1e293b,#064e3b);color:#fff;direction:ltr}
+.g5-head h2{margin:0;font-size:18px;font-weight:800}
+.g5-head .ar{color:#a7f3d0!important;font-size:12px;text-align:left}
+.g5-total{background:#10b98133;border:1px solid #34d39966;color:#6ee7b7;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:800}
+.g5-marks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;text-align:center;font-size:11px;font-weight:700;color:#475569}
+.g5-marks div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:10px 4px}
+.g5-marks div:nth-child(2){background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.g5-marks b{display:block;font-size:14px;color:#0f172a}
+#app input.t{border:2px solid #e2e8f0;border-radius:12px}
+#app input.t:focus{border-color:#059669;outline:4px solid #d1fae5}
+#app button.btn{width:100%;background:linear-gradient(90deg,#10b981,#0d9488)!important;color:#fff;border-radius:16px;padding:16px;font-weight:800;box-shadow:0 20px 25px -5px #0f172a33}
+#app button.btn:hover{background:linear-gradient(90deg,#059669,#0f766e)!important}
+#app h2.part{background:#0f172a;color:#fff;border:0;border-radius:16px;padding:14px 20px;box-shadow:0 10px 20px #0003}
+#app h2.part::before{content:"";width:6px;align-self:stretch;border-radius:4px;background:#10b981}
+#app h2.part small,#app h2.part .pts{color:#6ee7b7}
+#app .opt{border:2px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+#app .opt:has(input:checked){border-color:#059669;background:#ecfdf5}
+#app .opt input{accent-color:#059669}
+#app .task{overflow:hidden;padding-top:0!important}
+#app .task>h3,#app .task>h3+.ar{margin:0 -24px;padding:14px 24px;background:#0f172a;color:#fff}
+#app .task>h3+.ar{padding-top:0;margin-bottom:14px;color:#a7f3d0;border-bottom:3px solid #10b981}
+#app .task>h3 code{background:#ffffff1a;color:#6ee7b7}
+#app .task>ul{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:12px 12px 12px 32px}
+/* code area in the same Grade 5 shades */
+#app .builder{background:#fff!important;border:2px solid #107c41!important}
+#app .builder::before{background-color:#107c41;border-top:0}
+#app .build-note{background:#ecfdf5;color:#065f46}
+#app .build-area{background:#0f172a!important}
+#app .code-line:has(.caret),#app .tok.placed{background:#1e293b}
+#app .code-line .ln{color:#94a3b8;border-color:#334155}
+#app .lc{color:#f8fafc}
+#app .syn-cmd{color:#34d399}#app .syn-kw{color:#2dd4bf}#app .syn-num{color:#fcd34d}#app .syn-str{color:#a7f3d0}
+#app .bank,#app .build-btns{background:#f8f9fa}
+#app .tok:not(.placed){background:#fff;color:#0f172a;border:1px solid #cbd5e1;box-shadow:0 3px 0 #cbd5e1}
+#app .tok.placed{color:#f8fafc;border-color:#334155}
+#app .tok-cmd:not(.placed){background:#107c41;color:#fff;border-color:#0b5c30;box-shadow:0 3px 0 #0b5c30}
+#app .tok-kw:not(.placed){background:#064e3b;color:#fff;border-color:#064e3b}
+#app .tok.placed.tok-cmd{color:#34d399}#app .tok.placed.tok-kw{color:#2dd4bf}
+#app .blank{border-color:#10b981;background:#1e293b}
+#app .blank.sel{background:#064e3b;box-shadow:0 0 0 4px #10b98159}
+#app .build-btns button{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;box-shadow:0 3px 0 #cbd5e1}
+#app .btns .run{background:#107c41}
+#app .btns .clr{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+#app .con{background:#0f172a;border:2px solid #107c41}
+#app .con .bar{background:#107c41;color:#fff}
+#app .con[data-state] .bar::after,#app .con .bar::after{color:#fff}
+#app .con .cprompt{color:#34d399}#app .con .cin{color:#6ee7b7}
+#app .inrow,#app .inhint{background:#0f172a}
+#app .inrow input{background:#1e293b;border-color:#10b981;color:#a7f3d0}
+#app button:focus-visible{outline-color:#34d399}
+@media(max-width:640px){.g5-head{margin:0 -20px 16px}#app .task>h3,#app .task>h3+.ar{margin-left:-20px;margin-right:-20px}}
+</style>
 </body>
 </html>
